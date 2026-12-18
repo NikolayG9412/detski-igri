@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дузпи</title>
+<meta name="claude:search" content="Футболна игра с дузпи срещу компютъра на нощен стадион. Играчът се редува да шутира, като спира движещ се мерник, и да пази вратата, като докосва мястото, където лети топката. Серия от пет дузпи с продължения, три нива на трудност и избор на цвят на отбора.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1b2e;--ink:#fff;--accent:#ffd23f;--card:#13294a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:10px 10px 30px}
+button{font:inherit;font-weight:700;border:0;cursor:pointer;color:inherit}
+button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+.board{display:grid;gap:4px;background:#000a;border-radius:16px;padding:8px 12px;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:8px}
+.row .nm{width:112px;font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.row .nm i{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid #fff8}
+.dots{flex:1;display:flex;gap:5px;flex-wrap:wrap}
+.dots span{width:18px;height:18px;border-radius:50%;border:2px solid #ffffff55}
+.dots .g{background:#3fc463;border-color:#3fc463}
+.dots .m{background:#ff4f6d;border-color:#ff4f6d}
+.row b{font-size:26px;width:28px;text-align:end}
+.stage{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px #0008}
+svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;cursor:pointer}
+.prompt{text-align:center;font-size:19px;font-weight:700;min-height:2.8em;margin:10px 4px 0;line-height:1.3}
+.prompt small{display:block;font-weight:500;opacity:.8;font-size:15px}
+.panel{position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:linear-gradient(#0d1b2ecc,#0d1b2ef2)}
+.card{width:100%;max-width:400px;text-align:center}
+h1{font-size:clamp(40px,11vw,56px);line-height:1.05;margin:0;font-weight:800;color:var(--accent)}
+.card p{margin:4px 0 12px}
+.lbl{font-size:15px;opacity:.85;margin:10px 0 6px}
+.colors{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.colors button{width:48px;height:48px;border-radius:50%;border:4px solid transparent;box-shadow:inset 0 0 0 2px #0003}
+.colors button[aria-pressed=true]{border-color:#fff;transform:scale(1.1)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#ffffff1a;padding:5px;border-radius:999px}
+.seg button{min-height:44px;border-radius:999px;background:transparent}
+.seg button[aria-pressed=true]{background:#fff;color:#0d1b2e}
+.go{margin-top:16px;min-height:58px;padding:0 44px;border-radius:999px;background:var(--accent);color:#0d1b2e;font-size:24px;box-shadow:0 6px 0 #c99a00}
+.stats{font-size:15px;opacity:.8;margin-top:10px;min-height:1.3em}
+.res{font-size:30px;font-weight:800;margin:6px 0 0}
+.home{display:inline-block;background:none;min-height:44px;text-decoration:underline;margin-top:14px;color:#fff;opacity:.8;font-size:15px}
+.snd{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;background:#0006;font-size:20px;z-index:2}
+</style>
+</head>
+<body>
+<main>
+  <div class="board" id="board" hidden>
+    <div class="row"><span class="nm"><i id="c1"></i>Ти</span><div class="dots" id="d1"></div><b id="s1">0</b></div>
+    <div class="row"><span class="nm"><i id="c2"></i>Компютър</span><div class="dots" id="d2"></div><b id="s2">0</b></div>
+  </div>
+  <div class="stage">
+    <button class="snd" id="snd" aria-label="Звук">🔊</button>
+    <svg id="pitch" viewBox="0 0 400 520" aria-label="Стадион с врата, вратар и топка">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06101f"/><stop offset="1" stop-color="#16325a"/></linearGradient>
+        <radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <pattern id="net" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0L10 10M10 0L0 10" stroke="#ffffff70" stroke-width=".8"/></pattern>
+        <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8a3c"/><stop offset="1" stop-color="#3fae4c"/></linearGradient>
+      </defs>
+      <rect width="400" height="270" fill="url(#sky)"/>
+      <g id="crowd"></g>
+      <g fill="#cfd8e3"><rect x="18" y="20" width="4" height="120"/><rect x="378" y="20" width="4" height="120"/></g>
+      <g fill="#fffbe0"><rect x="4" y="10" width="32" height="14" rx="3"/><rect x="364" y="10" width="32" height="14" rx="3"/></g>
+      <circle cx="20" cy="17" r="60" fill="url(#glow)" opacity=".5"/><circle cx="380" cy="17" r="60" fill="url(#glow)" opacity=".5"/>
+      <rect y="232" width="400" height="38" fill="#0e2340"/>
+      <g font-family="Baloo 2, sans-serif" font-weight="800" font-size="16" fill="#ffd23f" text-anchor="middle"><text x="100" y="257">ДУЗПИ</text><text x="300" y="257">ГОООЛ!</text></g>
+      <rect y="270" width="400" height="250" fill="url(#grass)"/>
+      <g fill="#ffffff10"><rect y="300" width="400" height="34"/><rect y="372" width="400" height="44"/><rect y="462" width="400" height="58"/></g>
+      <g stroke="#fff" stroke-width="3" fill="none" opacity=".9">
+        <path d="M0 300H400"/><path d="M40 300L8 400H392L360 300"/><path d="M120 300L110 335H290L280 300"/>
+      </g>
+      <ellipse cx="200" cy="470" rx="5" ry="2.5" fill="#fff"/>
+      <g id="goal">
+        <rect x="70" y="175" width="260" height="125" fill="#ffffff10"/>
+        <rect x="70" y="175" width="260" height="125" fill="url(#net)"/>
+      </g>
+      <g fill="#fff"><rect x="64" y="169" width="7" height="132" rx="2"/><rect x="329" y="169" width="7" height="132" rx="2"/><rect x="64" y="169" width="272" height="7" rx="2"/></g>
+      <g id="keeper">
+        <rect x="-13" y="-40" width="10" height="40" rx="4" fill="#20232a"/><rect x="3" y="-40" width="10" height="40" rx="4" fill="#20232a"/>
+        <rect x="-15" y="-4" width="12" height="6" rx="3" fill="#111"/><rect x="3" y="-4" width="12" height="6" rx="3" fill="#111"/>
+        <rect x="-17" y="-54" width="34" height="18" rx="5" fill="#20232a"/>
+        <path id="kshirt" d="M-19-90h38l2 38h-42z" fill="#ff8a00"/>
+        <path id="karmL" d="M-17-86L-40-104" stroke="#ff8a00" stroke-width="10" stroke-linecap="round"/>
+        <path id="karmR" d="M17-86L40-104" stroke="#ff8a00" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="-43" cy="-107" r="8" fill="#fff"/><circle cx="43" cy="-107" r="8" fill="#fff"/>
+        <circle cy="-101" r="12" fill="#f1c7a1"/><path d="M-12-104a12 12 0 0 1 24 0q-12-7-24 0z" fill="#3a2414"/>
+        <circle cx="-4" cy="-100" r="1.6" fill="#222"/><circle cx="4" cy="-100" r="1.6" fill="#222"/>
+      </g>
+      <ellipse id="shadow" cx="200" cy="478" rx="15" ry="4" fill="#0004"/>
+      <g id="kicker">
+        <rect x="-15" y="-46" width="12" height="46" rx="5" fill="#f1c7a1"/><rect x="3" y="-46" width="12" height="46" rx="5" fill="#f1c7a1"/>
+        <rect x="-16" y="-46" width="14" height="16" fill="#fff" id="sockL"/><rect x="2" y="-46" width="14" height="16" fill="#fff"/>
+        <rect x="-17" y="-6" width="15" height="7" rx="3" fill="#111"/><rect x="2" y="-6" width="15" height="7" rx="3" fill="#111"/>
+        <rect x="-20" y="-66" width="40" height="22" rx="6" fill="#fff"/>
+        <path class="tshirt" d="M-22-112h44l4 48h-52z" fill="#e53935"/>
+        <path class="tshirt" d="M-22-110l-12 30" stroke="#e53935" stroke-width="12" stroke-linecap="round"/>
+        <path class="tshirt" d="M22-110l12 30" stroke="#e53935" stroke-width="12" stroke-linecap="round"/>
+        <text y="-78" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="24" fill="#fff">10</text>
+        <circle cy="-124" r="15" fill="#3a2414"/>
+      </g>
+      <g id="ball"><circle r="16" fill="#fff" stroke="#222" stroke-width="1.5"/><path d="M0-6l6 4-2 7h-8l-2-7z" fill="#222"/><path d="M-6-14l6 3 6-3M14-3l-6 1M-14-3l6 1M-9 12l4-7M9 12l-4-7" stroke="#222" stroke-width="1.5" fill="none"/></g>
+      <g id="aim" style="display:none"><circle r="16" fill="none" stroke="#ffd23f" stroke-width="3"/><circle r="3" fill="#ffd23f"/><path d="M-24 0h-6M24 0h6M0-24v-6M0 24v6" stroke="#ffd23f" stroke-width="3"/></g>
+      <text id="msg" x="200" y="130" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="64" fill="#ffd23f" stroke="#0d1b2e" stroke-width="6" paint-order="stroke" opacity="0"></text>
+    </svg>
+
+    <div class="panel" id="menu">
+      <div class="card">
+        <h1>Дузпи</h1>
+        <p>Пет удара за теб, пет за компютъра. Редувате се да шутирате и да пазите.</p>
+        <div class="lbl">Цвят на отбора ти</div>
+        <div class="colors" id="colors"></div>
+        <div class="lbl">Трудност</div>
+        <div class="seg" id="diff"><button data-d="0">Лесно</button><button data-d="1">Нормално</button><button data-d="2">Трудно</button></div>
+        <button class="go" id="start">Започни ⚽</button>
+        <div class="stats" id="stats"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="over" hidden>
+      <div class="card">
+        <h1 id="ot">Победа!</h1>
+        <p class="res" id="os"></p>
+        <p id="om"></p>
+        <button class="go" id="again">Нова серия</button><br>
+        <button class="home" id="tomenu">Смени отбор или трудност</button>
+      </div>
+    </div>
+  </div>
+  <p class="prompt" id="prompt"></p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const svg=$("pitch"),ball=$("ball"),keeper=$("keeper"),kicker=$("kicker"),aim=$("aim"),msg=$("msg"),shadow=$("shadow");
+const COLORS=["#e53935","#1e66f5","#ffd23f","#f4f4f4","#8e44ad","#ff8a00"];
+const DIFF=[
+ {name:"Лесно",aimSp:.55,read:.2,aiR:44,myR:66,ballT:1050},
+ {name:"Нормално",aimSp:.85,read:.3,aiR:46,myR:56,ballT:820},
+ {name:"Трудно",aimSp:1.2,read:.55,aiR:56,myR:47,ballT:640}
+];
+const GOAL={x1:74,x2:326,top:179,bot:296};
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>1-(1-t)**3;
+let my=store.get("fb-color",0),cpu=1,diff=store.get("fb-diff",1),sound=true,ac;
+let S=null,phase="menu",aimT=0,aimRaf=0,kickTimer=0;
+
+/* ---- публика ---- */
+{
+  const cols=["#ffd23f","#e53935","#1e66f5","#f4f4f4","#ff8a00","#8e44ad"];let h="";
+  for(let r=0;r<7;r++)for(let i=0;i<34;i++){const x=10+i*11.4+(r%2)*5,y=70+r*22+rnd(-2,2);
+    h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${cols[Math.random()*cols.length|0]}" opacity="${(.55+r*.06).toFixed(2)}"/>`}
+  $("crowd").innerHTML=`<rect y="58" width="400" height="174" fill="#0a1830"/>`+h;
+}
+
+/* ---- звуци ---- */
+function ctx(){ac=ac||new AudioContext();return ac}
+function tone(f,d,type="sine",w=0,v=.15,f2){if(!sound)return;try{const a=ctx(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+w;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function whistle(){if(!sound)return;try{const a=ctx(),o=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain(),t=a.currentTime;o.frequency.value=2700;l.frequency.value=28;lg.gain.value=160;l.connect(lg).connect(o.frequency);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.08,t+.03);g.gain.setValueAtTime(.08,t+.3);g.gain.exponentialRampToValueAtTime(.0001,t+.38);o.connect(g).connect(a.destination);o.start(t);l.start(t);o.stop(t+.4);l.stop(t+.4)}catch(e){}}
+function crowd(big){if(!sound)return;try{const a=ctx(),n=a.sampleRate*1.6,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;s.buffer=b;f.type="bandpass";f.frequency.value=big?900:500;f.Q.value=.7;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(big?.35:.15,t+.15);g.gain.exponentialRampToValueAtTime(.0001,t+1.5);s.connect(f).connect(g).connect(a.destination);s.start(t)}catch(e){}}
+const kickSnd=()=>tone(140,.15,"sine",0,.35,45);
+
+/* ---- рисуване ---- */
+function setBall(x,y,s,o=1){ball.setAttribute("transform",`translate(${x} ${y}) scale(${s})`);ball.style.opacity=o}
+function setShadow(x,y,s,o=1){shadow.setAttribute("cx",x);shadow.setAttribute("cy",y);shadow.setAttribute("rx",15*s);shadow.setAttribute("ry",4*s);shadow.style.opacity=o}
+let kp={x:200,y:240};
+function setKeeper(cx,cy){
+  kp={x:cx,y:cy};
+  const r=clamp((cx-200)/120,-1,1)*1.2;
+  const tx=cx-60*Math.sin(r),ty=cy+60*Math.cos(r);
+  keeper.setAttribute("transform",`translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${(r*57.3).toFixed(1)})`);
+}
+function setKicker(x,y){kicker.setAttribute("transform",`translate(${x} ${y}) scale(1.15)`)}
+function paint(el,c){el.querySelectorAll(".tshirt").forEach(p=>{p.setAttribute(p.tagName==="path"&&p.getAttribute("stroke")?"stroke":"fill",c)})}
+function keeperColor(c){$("kshirt").setAttribute("fill",c);$("karmL").setAttribute("stroke",c);$("karmR").setAttribute("stroke",c)}
+const anims=new Set();
+function anim(dur,fn,done){const o={};anims.add(o);const t0=performance.now();(function f(now){if(o.dead)return;const t=Math.min(1,(now-t0)/dur);fn(t);if(t<1)requestAnimationFrame(f);else{anims.delete(o);done&&done()}})(t0);return o}
+function stopAll(){anims.forEach(o=>o.dead=true);anims.clear();cancelAnimationFrame(aimRaf);clearTimeout(kickTimer)}
+function flash(text,color="#ffd23f"){msg.textContent=text;msg.setAttribute("fill",color);anim(1300,t=>{msg.style.opacity=t<.15?t/.15:t>.8?(1-t)/.2:1;msg.setAttribute("font-size",(64+(t<.15?(1-t/.15)*30:0)).toFixed(0))})}
+function reset(){
+  setBall(200,470,1);setShadow(200,478,1);setKeeper(200,240);setKicker(172,500);aim.style.display="none";
+}
+function prompt(a,b=""){$("prompt").innerHTML=a+(b?`<small>${b}</small>`:"")}
+
+/* ---- табло ---- */
+function board(){
+  $("c1").style.background=COLORS[my];$("c2").style.background=COLORS[cpu];
+  const n=Math.max(5,S.you.length,S.cpu.length);
+  const dots=a=>Array.from({length:n},(_,i)=>`<span class="${a[i]===true?"g":a[i]===false?"m":""}"></span>`).join("");
+  $("d1").innerHTML=dots(S.you);$("d2").innerHTML=dots(S.cpu);
+  $("s1").textContent=S.you.filter(Boolean).length;$("s2").textContent=S.cpu.filter(Boolean).length;
+}
+function decided(){
+  const a=S.you.length,b=S.cpu.length,ga=S.you.filter(Boolean).length,gb=S.cpu.filter(Boolean).length;
+  if(a<=5&&b<=5&&(a<5||b<5))return ga+(5-a)<gb||gb+(5-b)<ga;
+  return a===b&&ga!==gb;
+}
+
+/* ---- игра ---- */
+function newMatch(){
+  stopAll();
+  S={you:[],cpu:[]};
+  $("menu").hidden=true;$("over").hidden=true;$("board").hidden=false;
+  board();next();
+}
+function next(){
+  board();
+  if(decided())return finish();
+  reset();
+  if(S.you.length<=S.cpu.length)startAim();else startKeep();
+}
+
+/* ти шутираш */
+function startAim(){
+  phase="aim";paint(kicker,COLORS[my]);keeperColor(COLORS[cpu]);
+  const sudden=S.you.length>=5?"Продължения! ":"";
+  prompt(sudden+"Ти шутираш ⚽","Докосни екрана, когато мерникът е там, където искаш да шутираш.");
+  whistle();aim.style.display="";aimT=rnd(0,10);
+  const sp=DIFF[diff].aimSp;let last=performance.now();
+  (function loop(now){
+    aimT+=(now-last)/1000*sp;last=now;
+    const x=200+148*Math.sin(aimT*2.1),y=235+66*Math.sin(aimT*3.3+1);
+    aim.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)})`);aim.dataset.x=x;aim.dataset.y=y;
+    aimRaf=requestAnimationFrame(loop);
+  })(last);
+}
+function shoot(){
+  if(phase!=="aim")return;phase="flight";
+  cancelAnimationFrame(aimRaf);
+  const tx=+aim.dataset.x,ty=Math.min(+aim.dataset.y,GOAL.bot);
+  aim.style.display="none";prompt("…");
+  // компютърът-вратар избира накъде да се хвърли
+  const d=DIFF[diff];
+  let gx,gy;
+  if(Math.random()<d.read){gx=tx+rnd(-30,30);gy=ty+rnd(-25,25)}
+  else{gx=[rnd(95,150),rnd(170,230),rnd(250,305)][Math.random()*3|0];gy=rnd(195,285)}
+  gx=clamp(gx,85,315);gy=clamp(gy,190,288);
+  runUp(()=>{
+    kickSnd();
+    const T=700;
+    anim(T*.45,()=>{},()=>{const k0={...kp};anim(T*.5,t=>setKeeper(lerp(k0.x,gx,ease(t)),lerp(k0.y,gy,ease(t))))});
+    fly(tx,ty,T,()=>{
+      const out=tx<GOAL.x1-4||tx>GOAL.x2+4||ty<GOAL.top-4;
+      const post=!out&&(Math.abs(tx-GOAL.x1)<7||Math.abs(tx-GOAL.x2)<7||Math.abs(ty-GOAL.top)<6);
+      const saved=!out&&!post&&Math.hypot(tx-gx,ty-gy)<d.aiR;
+      if(out){S.you.push(false);flash("Аут!","#ff4f6d");miss(tx,ty);tone(200,.3,"square",0,.08)}
+      else if(post){S.you.push(false);flash("Греда!","#ff4f6d");bounce(tx,ty);tone(900,.25,"triangle",0,.2,500)}
+      else if(saved){S.you.push(false);flash("Спасено!","#ff4f6d");deflect(tx,ty);crowd(false)}
+      else{S.you.push(true);flash("ГОЛ!");goal(tx,ty);crowd(true)}
+      board();setTimeout(next,1700);
+    });
+  });
+}
+
+/* ти пазиш */
+let dive=null,kickAt=0;
+function startKeep(){
+  phase="keep";paint(kicker,COLORS[cpu]);keeperColor(COLORS[my]);
+  const sudden=S.cpu.length>=5?"Продължения! ":"";
+  prompt(sudden+"Ти пазиш 🧤","Докосни мястото във вратата, където лети топката. Не се хвърляй преди удара!");
+  whistle();dive=null;kickAt=0;
+  kickTimer=setTimeout(cpuKick,rnd(900,2000));
+}
+function cpuKick(){
+  if(phase!=="keep")return;
+  let tx,ty;
+  if(dive){ // хвърлил си се рано: компютърът шутира в другия ъгъл
+    tx=dive.x<200?rnd(270,318):rnd(82,130);ty=rnd(190,290);
+  }else if(Math.random()<.08){tx=Math.random()<.5?rnd(40,66):rnd(334,360);ty=rnd(200,290)}
+  else if(Math.random()<.05){tx=rnd(120,280);ty=rnd(150,170)}
+  else{tx=rnd(84,316);ty=rnd(186,292)}
+  runUp(()=>{
+    kickSnd();phase="keepfly";
+    const T=DIFF[diff].ballT;kickAt=performance.now();
+    fly(tx,ty,T,()=>{
+      phase="keepres";
+      const d=DIFF[diff];
+      const out=tx<GOAL.x1-4||tx>GOAL.x2+4||ty<GOAL.top-4;
+      const saved=!out&&Math.hypot(tx-kp.x,ty-kp.y)<d.myR;
+      if(out){S.cpu.push(false);flash("Аут!","#3fc463");miss(tx,ty);crowd(false)}
+      else if(saved){S.cpu.push(false);flash("Спасено!","#3fc463");deflect(tx,ty);crowd(true)}
+      else{S.cpu.push(true);flash("Гол…","#ff4f6d");goal(tx,ty);tone(220,.4,"sawtooth",0,.06,140)}
+      board();setTimeout(next,1700);
+    });
+  });
+}
+function keeperDive(x,y){
+  if(dive||!(phase==="keep"||phase==="keepfly"))return;
+  x=clamp(x,85,315);y=clamp(y,190,288);dive={x,y};
+  const k0={...kp};anim(230,t=>setKeeper(lerp(k0.x,x,ease(t)),lerp(k0.y,y,ease(t))));
+}
+
+/* общи анимации */
+function runUp(done){const x0=172,y0=500;anim(320,t=>setKicker(lerp(x0,186,t),lerp(y0,486,t)),done)}
+function fly(tx,ty,T,done){
+  anim(T,t=>{const e=t;const x=lerp(200,tx,e),y=lerp(470,ty,e)-Math.sin(Math.PI*e)*28,s=lerp(1,.45,e);
+    setBall(x,y,s);setShadow(lerp(200,tx,e),lerp(478,Math.min(ty+4,300),e),s,lerp(1,.4,e))},done);
+}
+function goal(tx,ty){
+  const g=$("goal");anim(400,t=>g.setAttribute("transform",`translate(0 ${(Math.sin(t*Math.PI*3)*3*(1-t)).toFixed(2)})`));
+  anim(450,t=>setBall(tx,lerp(ty,294,t*t),.45),null);setShadow(tx,298,.45,.3);
+}
+function deflect(tx,ty){const dx=tx<200?-1:1;anim(600,t=>setBall(tx+dx*90*t,ty-50*Math.sin(t*Math.PI)+40*t,.45,1-t*.8))}
+function miss(tx,ty){anim(500,t=>setBall(tx+(tx-200)*.25*t,ty-25*t,.45-.1*t,1-t))}
+function bounce(tx,ty){anim(700,t=>setBall(lerp(tx,200+(200-tx)*.3,t),lerp(ty,400,t)-Math.sin(t*Math.PI)*40,lerp(.45,.8,t)))}
+
+function finish(){
+  phase="over";
+  const a=S.you.filter(Boolean).length,b=S.cpu.filter(Boolean).length,win=a>b;
+  const st=store.get("fb-stats",{});const k=diff+"";st[k]=st[k]||[0,0];st[k][win?0:1]++;store.set("fb-stats",st);
+  $("ot").textContent=win?"Победа! 🏆":"Загуба";
+  $("ot").style.color=win?"#ffd23f":"#ff8a9e";
+  $("os").textContent=`${a} : ${b}`;
+  $("om").textContent=win?"Ти спечели серията дузпи!":"Компютърът спечели този път. Опитай пак!";
+  if(win){crowd(true);[523,659,784,1047].forEach((f,i)=>tone(f,.3,"triangle",i*.14))}
+  setTimeout(()=>{$("over").hidden=false;$("again").focus()},900);
+  prompt("");
+}
+
+/* ---- меню ---- */
+function menu(){
+  stopAll();phase="menu";reset();$("over").hidden=true;$("menu").hidden=false;$("board").hidden=true;prompt("");
+  $("colors").innerHTML=COLORS.map((c,i)=>`<button style="background:${c}" data-c="${i}" aria-pressed="${i===my}" aria-label="Цвят ${i+1}"></button>`).join("");
+  document.querySelectorAll("#diff button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.d===diff));
+  const st=store.get("fb-stats",{})[diff+""];
+  $("stats").textContent=st?`${DIFF[diff].name}: ${st[0]} победи, ${st[1]} загуби`:"";
+  paint(kicker,COLORS[my]);keeperColor(COLORS[(my+1)%COLORS.length]);
+}
+$("colors").onclick=e=>{const b=e.target.closest("button");if(b){my=+b.dataset.c;store.set("fb-color",my);menu()}};
+$("diff").onclick=e=>{const b=e.target.closest("button");if(b){diff=+b.dataset.d;store.set("fb-diff",diff);menu()}};
+$("start").onclick=()=>{ctx();do cpu=Math.random()*COLORS.length|0;while(cpu===my);newMatch()};
+$("again").onclick=()=>newMatch();
+$("tomenu").onclick=menu;
+$("snd").onclick=e=>{e.stopPropagation();sound=!sound;$("snd").textContent=sound?"🔊":"🔇";$("snd").setAttribute("aria-pressed",!sound)};
+
+svg.addEventListener("pointerdown",e=>{
+  if(phase==="aim"){e.preventDefault();shoot();return}
+  if(phase==="keep"||phase==="keepfly"){
+    e.preventDefault();
+    const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());
+    keeperDive(q.x,q.y);
+  }
+});
+addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&phase==="aim"){e.preventDefault();shoot()}});
+
+menu();
+}
+</script>
+</body>
+</html>
