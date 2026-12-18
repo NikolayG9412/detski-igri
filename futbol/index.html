@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Дузпи</title>
-<meta name="claude:search" content="Футболна игра с дузпи срещу компютъра на нощен стадион. Играчът се редува да шутира, като спира движещ се мерник, и да пази вратата, като докосва мястото, където лети топката. Серия от пет дузпи с продължения, три нива на трудност и избор на цвят на отбора.">
+<meta name="claude:search" content="Реалистична футболна игра с дузпи срещу компютъра на нощен стадион, гледана от камера зад изпълнителя. Шутираш с плъзгане на пръста: посоката, силата и извивката определят удара. Пазиш, като докоснеш мястото, където лети топката. Серия от пет дузпи с продължения и три нива на трудност.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0d1b2e;--ink:#fff;--accent:#ffd23f;--card:#13294a}
+:root{color-scheme:dark;--bg:#0b1626;--ink:#fff;--accent:#ffd23f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 main{max-width:560px;margin:0 auto;padding:10px 10px 30px}
 button{font:inherit;font-weight:700;border:0;cursor:pointer;color:inherit}
 button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 [hidden]{display:none!important}
-.board{display:grid;gap:4px;background:#000a;border-radius:16px;padding:8px 12px;margin-bottom:8px}
+.board{display:grid;gap:4px;background:#000b;border-radius:14px;padding:8px 12px;margin-bottom:8px}
 .row{display:flex;align-items:center;gap:8px}
 .row .nm{width:112px;font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .row .nm i{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid #fff8}
@@ -23,26 +23,28 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .dots .g{background:#3fc463;border-color:#3fc463}
 .dots .m{background:#ff4f6d;border-color:#ff4f6d}
 .row b{font-size:26px;width:28px;text-align:end}
-.stage{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px #0008}
-svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;cursor:pointer}
+.stage{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px #0008;background:#000}
+canvas{display:block;width:100%;height:auto;aspect-ratio:400/520;touch-action:none;user-select:none;cursor:crosshair}
+.msg{position:absolute;left:0;right:0;top:14%;text-align:center;font-weight:800;font-size:clamp(44px,13vw,68px);line-height:1;color:var(--accent);text-shadow:0 4px 0 #0009,0 0 24px #000a;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1)}
+.msg.on{opacity:1;transform:none}
 .prompt{text-align:center;font-size:19px;font-weight:700;min-height:2.8em;margin:10px 4px 0;line-height:1.3}
 .prompt small{display:block;font-weight:500;opacity:.8;font-size:15px}
-.panel{position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:linear-gradient(#0d1b2ecc,#0d1b2ef2)}
+.panel{position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:linear-gradient(#0b1626b0,#0b1626f2)}
 .card{width:100%;max-width:400px;text-align:center}
 h1{font-size:clamp(40px,11vw,56px);line-height:1.05;margin:0;font-weight:800;color:var(--accent)}
 .card p{margin:4px 0 12px}
 .lbl{font-size:15px;opacity:.85;margin:10px 0 6px}
 .colors{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-.colors button{width:48px;height:48px;border-radius:50%;border:4px solid transparent;box-shadow:inset 0 0 0 2px #0003}
+.colors button{width:46px;height:46px;border-radius:50%;border:4px solid transparent;box-shadow:inset 0 0 0 2px #0003}
 .colors button[aria-pressed=true]{border-color:#fff;transform:scale(1.1)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#ffffff1a;padding:5px;border-radius:999px}
 .seg button{min-height:44px;border-radius:999px;background:transparent}
-.seg button[aria-pressed=true]{background:#fff;color:#0d1b2e}
-.go{margin-top:16px;min-height:58px;padding:0 44px;border-radius:999px;background:var(--accent);color:#0d1b2e;font-size:24px;box-shadow:0 6px 0 #c99a00}
+.seg button[aria-pressed=true]{background:#fff;color:#0b1626}
+.go{margin-top:16px;min-height:58px;padding:0 44px;border-radius:999px;background:var(--accent);color:#0b1626;font-size:24px;box-shadow:0 6px 0 #c99a00}
 .stats{font-size:15px;opacity:.8;margin-top:10px;min-height:1.3em}
 .res{font-size:30px;font-weight:800;margin:6px 0 0}
-.home{display:inline-block;background:none;min-height:44px;text-decoration:underline;margin-top:14px;color:#fff;opacity:.8;font-size:15px}
-.snd{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;background:#0006;font-size:20px;z-index:2}
+.home{display:inline-block;margin-top:10px;background:none;min-height:44px;text-decoration:underline;color:#fff;opacity:.85;font-size:15px}
+.snd{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;background:#0007;font-size:20px;z-index:2}
 </style>
 </head>
 <body>
@@ -53,58 +55,8 @@ h1{font-size:clamp(40px,11vw,56px);line-height:1.05;margin:0;font-weight:800;col
   </div>
   <div class="stage">
     <button class="snd" id="snd" aria-label="Звук">🔊</button>
-    <svg id="pitch" viewBox="0 0 400 520" aria-label="Стадион с врата, вратар и топка">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06101f"/><stop offset="1" stop-color="#16325a"/></linearGradient>
-        <radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-        <pattern id="net" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0L10 10M10 0L0 10" stroke="#ffffff70" stroke-width=".8"/></pattern>
-        <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8a3c"/><stop offset="1" stop-color="#3fae4c"/></linearGradient>
-      </defs>
-      <rect width="400" height="270" fill="url(#sky)"/>
-      <g id="crowd"></g>
-      <g fill="#cfd8e3"><rect x="18" y="20" width="4" height="120"/><rect x="378" y="20" width="4" height="120"/></g>
-      <g fill="#fffbe0"><rect x="4" y="10" width="32" height="14" rx="3"/><rect x="364" y="10" width="32" height="14" rx="3"/></g>
-      <circle cx="20" cy="17" r="60" fill="url(#glow)" opacity=".5"/><circle cx="380" cy="17" r="60" fill="url(#glow)" opacity=".5"/>
-      <rect y="232" width="400" height="38" fill="#0e2340"/>
-      <g font-family="Baloo 2, sans-serif" font-weight="800" font-size="16" fill="#ffd23f" text-anchor="middle"><text x="100" y="257">ДУЗПИ</text><text x="300" y="257">ГОООЛ!</text></g>
-      <rect y="270" width="400" height="250" fill="url(#grass)"/>
-      <g fill="#ffffff10"><rect y="300" width="400" height="34"/><rect y="372" width="400" height="44"/><rect y="462" width="400" height="58"/></g>
-      <g stroke="#fff" stroke-width="3" fill="none" opacity=".9">
-        <path d="M0 300H400"/><path d="M40 300L8 400H392L360 300"/><path d="M120 300L110 335H290L280 300"/>
-      </g>
-      <ellipse cx="200" cy="470" rx="5" ry="2.5" fill="#fff"/>
-      <g id="goal">
-        <rect x="70" y="175" width="260" height="125" fill="#ffffff10"/>
-        <rect x="70" y="175" width="260" height="125" fill="url(#net)"/>
-      </g>
-      <g fill="#fff"><rect x="64" y="169" width="7" height="132" rx="2"/><rect x="329" y="169" width="7" height="132" rx="2"/><rect x="64" y="169" width="272" height="7" rx="2"/></g>
-      <g id="keeper">
-        <rect x="-13" y="-40" width="10" height="40" rx="4" fill="#20232a"/><rect x="3" y="-40" width="10" height="40" rx="4" fill="#20232a"/>
-        <rect x="-15" y="-4" width="12" height="6" rx="3" fill="#111"/><rect x="3" y="-4" width="12" height="6" rx="3" fill="#111"/>
-        <rect x="-17" y="-54" width="34" height="18" rx="5" fill="#20232a"/>
-        <path id="kshirt" d="M-19-90h38l2 38h-42z" fill="#ff8a00"/>
-        <path id="karmL" d="M-17-86L-40-104" stroke="#ff8a00" stroke-width="10" stroke-linecap="round"/>
-        <path id="karmR" d="M17-86L40-104" stroke="#ff8a00" stroke-width="10" stroke-linecap="round"/>
-        <circle cx="-43" cy="-107" r="8" fill="#fff"/><circle cx="43" cy="-107" r="8" fill="#fff"/>
-        <circle cy="-101" r="12" fill="#f1c7a1"/><path d="M-12-104a12 12 0 0 1 24 0q-12-7-24 0z" fill="#3a2414"/>
-        <circle cx="-4" cy="-100" r="1.6" fill="#222"/><circle cx="4" cy="-100" r="1.6" fill="#222"/>
-      </g>
-      <ellipse id="shadow" cx="200" cy="478" rx="15" ry="4" fill="#0004"/>
-      <g id="kicker">
-        <rect x="-15" y="-46" width="12" height="46" rx="5" fill="#f1c7a1"/><rect x="3" y="-46" width="12" height="46" rx="5" fill="#f1c7a1"/>
-        <rect x="-16" y="-46" width="14" height="16" fill="#fff" id="sockL"/><rect x="2" y="-46" width="14" height="16" fill="#fff"/>
-        <rect x="-17" y="-6" width="15" height="7" rx="3" fill="#111"/><rect x="2" y="-6" width="15" height="7" rx="3" fill="#111"/>
-        <rect x="-20" y="-66" width="40" height="22" rx="6" fill="#fff"/>
-        <path class="tshirt" d="M-22-112h44l4 48h-52z" fill="#e53935"/>
-        <path class="tshirt" d="M-22-110l-12 30" stroke="#e53935" stroke-width="12" stroke-linecap="round"/>
-        <path class="tshirt" d="M22-110l12 30" stroke="#e53935" stroke-width="12" stroke-linecap="round"/>
-        <text y="-78" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="24" fill="#fff">10</text>
-        <circle cy="-124" r="15" fill="#3a2414"/>
-      </g>
-      <g id="ball"><circle r="16" fill="#fff" stroke="#222" stroke-width="1.5"/><path d="M0-6l6 4-2 7h-8l-2-7z" fill="#222"/><path d="M-6-14l6 3 6-3M14-3l-6 1M-14-3l6 1M-9 12l4-7M9 12l-4-7" stroke="#222" stroke-width="1.5" fill="none"/></g>
-      <g id="aim" style="display:none"><circle r="16" fill="none" stroke="#ffd23f" stroke-width="3"/><circle r="3" fill="#ffd23f"/><path d="M-24 0h-6M24 0h6M0-24v-6M0 24v6" stroke="#ffd23f" stroke-width="3"/></g>
-      <text id="msg" x="200" y="130" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="64" fill="#ffd23f" stroke="#0d1b2e" stroke-width="6" paint-order="stroke" opacity="0"></text>
-    </svg>
+    <canvas id="cv" width="400" height="520" aria-label="Стадион: изпълнител, топка и вратар пред вратата"></canvas>
+    <div class="msg" id="msg"></div>
 
     <div class="panel" id="menu">
       <div class="card">
@@ -134,58 +86,302 @@ h1{font-size:clamp(40px,11vw,56px);line-height:1.05;margin:0;font-weight:800;col
 <script>
 {
 const $=id=>document.getElementById(id);
-const svg=$("pitch"),ball=$("ball"),keeper=$("keeper"),kicker=$("kicker"),aim=$("aim"),msg=$("msg"),shadow=$("shadow");
-const COLORS=["#e53935","#1e66f5","#ffd23f","#f4f4f4","#8e44ad","#ff8a00"];
+const cv=$("cv"),g=cv.getContext("2d");
+const W=400,H=520;
+const COLORS=["#d32f2f","#1e5fd8","#f2c200","#f1f1f1","#7b3fa8","#ff7a00"];
 const DIFF=[
- {name:"Лесно",aimSp:.55,read:.2,aiR:44,myR:66,ballT:1050},
- {name:"Нормално",aimSp:.85,read:.3,aiR:46,myR:56,ballT:820},
- {name:"Трудно",aimSp:1.2,read:.55,aiR:56,myR:47,ballT:640}
+ {name:"Лесно",read:.15,react:.24,aiDive:.56,cpuT:.95,myDive:.34},
+ {name:"Нормално",read:.3,react:.2,aiDive:.48,cpuT:.78,myDive:.38},
+ {name:"Трудно",read:.45,react:.16,aiDive:.42,cpuT:.63,myDive:.42}
 ];
-const GOAL={x1:74,x2:326,top:179,bot:296};
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
-const ease=t=>1-(1-t)**3;
-let my=store.get("fb-color",0),cpu=1,diff=store.get("fb-diff",1),sound=true,ac;
-let S=null,phase="menu",aimT=0,aimRaf=0,kickTimer=0;
+const smooth=t=>t*t*(3-2*t),easeOut=t=>1-(1-t)**3;
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
 
-/* ---- публика ---- */
-{
-  const cols=["#ffd23f","#e53935","#1e66f5","#f4f4f4","#ff8a00","#8e44ad"];let h="";
-  for(let r=0;r<7;r++)for(let i=0;i<34;i++){const x=10+i*11.4+(r%2)*5,y=70+r*22+rnd(-2,2);
-    h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${cols[Math.random()*cols.length|0]}" opacity="${(.55+r*.06).toFixed(2)}"/>`}
-  $("crowd").innerHTML=`<rect y="58" width="400" height="174" fill="#0a1830"/>`+h;
+/* ---------- камера и перспектива (метри) ---------- */
+const CAM={y:3,z:-7},F=738,CX=200,HZ=150;
+const GL=11,PW=3.66,PH=2.44,BR=.13; // голлиния, половин ширина, височина, радиус на топката
+function P(x,y,z){const d=z-CAM.z;return{x:CX+F*x/d,y:HZ-F*(y-CAM.y)/d,s:F/d}}
+function onGoal(sx,sy){const d=GL-CAM.z;return{x:(sx-CX)*d/F,y:CAM.y-(sy-HZ)*d/F}}
+
+/* ---------- платно с висока резолюция ---------- */
+let DPR=1;
+function fit(){DPR=Math.min(2.5,window.devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;buildBack()}
+
+/* ---------- стадион (рисува се веднъж) ---------- */
+let back=null;
+function buildBack(){
+  const c=document.createElement("canvas");c.width=W*DPR;c.height=260*DPR;const b=c.getContext("2d");b.scale(DPR,DPR);
+  let gr=b.createLinearGradient(0,0,0,260);gr.addColorStop(0,"#03070f");gr.addColorStop(.25,"#0a1527");gr.addColorStop(1,"#16243a");
+  b.fillStyle=gr;b.fillRect(0,0,W,260);
+  // покрив
+  b.fillStyle="#05090f";b.fillRect(0,0,W,26);
+  b.fillStyle="#1b2535";for(let x=0;x<W;x+=40)b.fillRect(x,22,2,8);
+  // трибуни: редове с хора
+  const cols=["#d32f2f","#f1f1f1","#1e5fd8","#f2c200","#1d1d1d","#2c2c2c","#7a7a7a","#b53a3a","#ff7a00"];
+  const skin=["#e8b996","#c98d6a","#8d5a3b","#f1c7a1"];
+  let y=222,row=0;
+  while(y>34){
+    const sc=lerp(1,.55,(222-y)/190),step=7.5*sc;
+    b.fillStyle=row%2?"#101c2e":"#0d1828";b.fillRect(0,y-step*1.25,W,step*1.3);
+    for(let x=-4+(row%2)*step/2;x<W+4;x+=step*rnd(.85,1.2)){
+      if(Math.random()<.06)continue;
+      const lit=.55+.45*Math.sin((x/W)*Math.PI)*0.9;
+      b.globalAlpha=lit;
+      b.fillStyle=cols[Math.random()*cols.length|0];b.fillRect(x-step*.38,y-step*.75,step*.76,step*.85);
+      b.fillStyle=skin[Math.random()*skin.length|0];b.beginPath();b.arc(x,y-step*.95,step*.27,0,7);b.fill();
+    }
+    b.globalAlpha=1;y-=step*1.3;row++;
+  }
+  // знамена
+  for(const [fx,fc] of [[60,"#d32f2f"],[150,"#1e5fd8"],[290,"#f2c200"],[350,"#f1f1f1"]]){b.fillStyle=fc;b.globalAlpha=.8;b.fillRect(fx,150,26,14);b.fillRect(fx,150,2,30)}
+  b.globalAlpha=1;
+  // прожектори
+  for(const lx of [30,370]){
+    b.fillStyle="#cfd6e0";b.fillRect(lx-26,4,52,16);
+    b.fillStyle="#fffbe6";for(let i=0;i<4;i++)b.fillRect(lx-22+i*12,7,9,10);
+    const gl=b.createRadialGradient(lx,12,2,lx,12,120);gl.addColorStop(0,"#fff8dcaa");gl.addColorStop(1,"#fff8dc00");b.fillStyle=gl;b.fillRect(lx-120,0,240,140);
+  }
+  back=c;
 }
 
-/* ---- звуци ---- */
-function ctx(){ac=ac||new AudioContext();return ac}
-function tone(f,d,type="sine",w=0,v=.15,f2){if(!sound)return;try{const a=ctx(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+w;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}catch(e){}}
-function whistle(){if(!sound)return;try{const a=ctx(),o=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain(),t=a.currentTime;o.frequency.value=2700;l.frequency.value=28;lg.gain.value=160;l.connect(lg).connect(o.frequency);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.08,t+.03);g.gain.setValueAtTime(.08,t+.3);g.gain.exponentialRampToValueAtTime(.0001,t+.38);o.connect(g).connect(a.destination);o.start(t);l.start(t);o.stop(t+.4);l.stop(t+.4)}catch(e){}}
-function crowd(big){if(!sound)return;try{const a=ctx(),n=a.sampleRate*1.6,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime;s.buffer=b;f.type="bandpass";f.frequency.value=big?900:500;f.Q.value=.7;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(big?.35:.15,t+.15);g.gain.exponentialRampToValueAtTime(.0001,t+1.5);s.connect(f).connect(g).connect(a.destination);s.start(t)}catch(e){}}
-const kickSnd=()=>tone(140,.15,"sine",0,.35,45);
+/* ---------- сцена ---------- */
+const scene={
+  ball:{x:0,y:BR,z:0,rot:0,a:1},trail:[],
+  keeper:{x:0,lift:0,th:0,p:0,col:"#ff7a00"},
+  kicker:{x:-1.05,z:-1.05,run:0,kick:0,col:"#d32f2f"},
+  bulge:{x:0,y:0,a:0},shake:0,swipe:null,hint:false
+};
 
-/* ---- рисуване ---- */
-function setBall(x,y,s,o=1){ball.setAttribute("transform",`translate(${x} ${y}) scale(${s})`);ball.style.opacity=o}
-function setShadow(x,y,s,o=1){shadow.setAttribute("cx",x);shadow.setAttribute("cy",y);shadow.setAttribute("rx",15*s);shadow.setAttribute("ry",4*s);shadow.style.opacity=o}
-let kp={x:200,y:240};
-function setKeeper(cx,cy){
-  kp={x:cx,y:cy};
-  const r=clamp((cx-200)/120,-1,1)*1.2;
-  const tx=cx-60*Math.sin(r),ty=cy+60*Math.cos(r);
-  keeper.setAttribute("transform",`translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${(r*57.3).toFixed(1)})`);
+function poly(pts){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath()}
+function line3(a,b,w,col){const p=P(...a),q=P(...b);g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke()}
+
+function drawPitch(){
+  // трева на ивици
+  const bands=[-4,-1.5,1,3.5,6,8.5,11,13,15];
+  for(let i=0;i<bands.length-1;i++){
+    const a=bands[i],b=bands[i+1];
+    g.fillStyle=i%2?"#2f8f3a":"#38a044";
+    poly([P(-40,0,a),P(40,0,a),P(40,0,b),P(-40,0,b)]);g.fill();
+  }
+  // реклами
+  const t=P(0,.9,15).y,bt=P(0,0,15).y;
+  g.fillStyle="#0d2a52";g.fillRect(0,t,W,bt-t);
+  g.fillStyle="#ffd23f";g.font=`800 ${(bt-t)*.72}px "Baloo 2",sans-serif`;g.textAlign="center";g.textBaseline="middle";
+  const gap=g.measureText("ДЕТСКИ ИГРИ").width+40;
+  for(let x=-gap;x<W+gap;x+=gap)g.fillText("ДЕТСКИ ИГРИ",x+((performance.now()/40)%gap),(t+bt)/2+1);
+  g.fillStyle="#ffffff22";g.fillRect(0,t,W,1.5);
+  // линии
+  g.strokeStyle="#f4f7f4";g.lineCap="round";
+  const L=(a,b,w=.12)=>{const p=P(...a),q=P(...b);g.lineWidth=Math.max(1,w*(p.s+q.s)/2);g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke()};
+  L([-40,0,GL],[40,0,GL]);
+  L([-9.16,0,GL],[-9.16,0,GL-5.5]);L([9.16,0,GL],[9.16,0,GL-5.5]);L([-9.16,0,GL-5.5],[9.16,0,GL-5.5]);
+  L([-20.16,0,GL],[-20.16,0,-3.9]);L([20.16,0,GL],[20.16,0,-3.9]);
+  const sp=P(0,0,0);g.fillStyle="#f4f7f4";g.beginPath();g.ellipse(sp.x,sp.y,.14*sp.s,.05*sp.s,0,0,7);g.fill();
 }
-function setKicker(x,y){kicker.setAttribute("transform",`translate(${x} ${y}) scale(1.15)`)}
-function paint(el,c){el.querySelectorAll(".tshirt").forEach(p=>{p.setAttribute(p.tagName==="path"&&p.getAttribute("stroke")?"stroke":"fill",c)})}
-function keeperColor(c){$("kshirt").setAttribute("fill",c);$("karmL").setAttribute("stroke",c);$("karmR").setAttribute("stroke",c)}
+
+function netZ(x,y,z){const b=scene.bulge;if(!b.a)return z;const d=(x-b.x)**2+(y-b.y)**2;return z+b.a*Math.exp(-d/.6)}
+function drawNet(){
+  const BZ=GL+2,BH=1.9;
+  g.lineWidth=.8;g.strokeStyle="#ffffff70";
+  // задна мрежа
+  for(let x=-PW;x<=PW+.01;x+=.3){g.beginPath();for(let y=0;y<=BH+.01;y+=.2){const p=P(x,y,netZ(x,y,BZ));y?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)}g.stroke()}
+  for(let y=0;y<=BH+.01;y+=.3){g.beginPath();for(let x=-PW;x<=PW+.01;x+=.2){const p=P(x,y,netZ(x,y,BZ));x>-PW?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)}g.stroke()}
+  // покрив и страни
+  for(let x=-PW;x<=PW+.01;x+=.3)line3([x,PH,GL],[x,BH,BZ],.7,"#ffffff55");
+  for(let z=GL;z<=BZ+.01;z+=.3){const y=lerp(PH,BH,(z-GL)/2);line3([-PW,y,z],[PW,y,z],.7,"#ffffff45");line3([-PW,0,z],[-PW,y,z],.7,"#ffffff55");line3([PW,0,z],[PW,y,z],.7,"#ffffff55")}
+  // опорни тръби
+  line3([-PW,PH,GL],[-PW,BH,BZ],2,"#dfe6ee");line3([PW,PH,GL],[PW,BH,BZ],2,"#dfe6ee");
+  line3([-PW,BH,BZ],[-PW,0,BZ],2,"#dfe6ee");line3([PW,BH,BZ],[PW,0,BZ],2,"#dfe6ee");
+}
+function drawPosts(){
+  const post=(x)=>{const a=P(x,0,GL),b=P(x,PH,GL),w=.12*a.s;g.fillStyle="#f6f8fa";g.fillRect(a.x-w/2,b.y,w,a.y-b.y);g.fillStyle="#c9d1da";g.fillRect(a.x+w*.15,b.y,w*.35,a.y-b.y)};
+  post(-PW);post(PW);
+  const a=P(-PW,PH,GL),b=P(PW,PH,GL),w=.12*a.s;g.fillStyle="#f6f8fa";g.fillRect(a.x-w/2,a.y-w/2,b.x-a.x+w,w);g.fillStyle="#c9d1da";g.fillRect(a.x,a.y+w*.1,b.x-a.x,w*.35);
+}
+
+/* вратар: локални координати в метри, краката в (0,0), нагоре е +y */
+function limb(x1,y1,x2,y2,w,col){g.strokeStyle=col;g.lineWidth=w;g.lineCap="round";g.beginPath();g.moveTo(x1,-y1);g.lineTo(x2,-y2);g.stroke()}
+function drawKeeper(){
+  const k=scene.keeper,f=P(k.x,k.lift,GL),s=f.s;
+  // сянка
+  const sh=P(k.x+Math.sin(k.th)*.9,0,GL);g.fillStyle="#0005";g.beginPath();g.ellipse(sh.x,sh.y+1,(.45+Math.abs(Math.sin(k.th))*.8)*s,.08*s,0,0,7);g.fill();
+  g.save();g.translate(f.x,f.y);g.scale(s,s);g.rotate(k.th);
+  const p=k.p,col=k.col,dark="#1c1f26",skin="#e8b996",glove="#c6ff3d";
+  const bob=Math.sin(performance.now()/160)*(1-p)*.03;
+  // крака
+  limb(-.1,.05,-.12-p*.05,.85,.15,dark);limb(.1,.05,.12+p*.12,.85,.15,dark);
+  limb(-.1,0,-.1,.3,.13,col);limb(.1,0,.1,.3,.13,col);
+  limb(-.13,0,-.05,0,.09,"#111");limb(.13,0,.05,0,.09,"#111");
+  // шорти и фланелка
+  g.fillStyle=dark;g.fillRect(-.21,-1.0,.42,.25);
+  const tg=g.createLinearGradient(-.25,0,.25,0);tg.addColorStop(0,col);tg.addColorStop(.7,col);tg.addColorStop(1,"#0004");
+  g.fillStyle=tg;g.beginPath();g.moveTo(-.22,-.95);g.lineTo(.22,-.95);g.lineTo(.25,-1.5);g.lineTo(-.25,-1.5);g.closePath();g.fill();
+  // ръце: от готовност към протегнати над главата
+  const eL=[lerp(-.45,-.15,p),lerp(1.25,1.9,p)],eR=[lerp(.45,.15,p),lerp(1.25,1.9,p)];
+  const hL=[lerp(-.55,-.12,p),lerp(1.2+bob,2.3,p)],hR=[lerp(.55,.12,p),lerp(1.2+bob,2.3,p)];
+  limb(-.22,1.45,eL[0],eL[1],.12,col);limb(eL[0],eL[1],hL[0],hL[1],.11,col);
+  limb(.22,1.45,eR[0],eR[1],.12,col);limb(eR[0],eR[1],hR[0],hR[1],.11,col);
+  g.fillStyle=glove;for(const h of[hL,hR]){g.beginPath();g.arc(h[0],-h[1],.09,0,7);g.fill()}
+  // глава
+  g.fillStyle=skin;g.beginPath();g.arc(0,-1.66,.12,0,7);g.fill();
+  g.fillStyle="#2a1a10";g.beginPath();g.arc(0,-1.7,.125,Math.PI*1.05,Math.PI*1.95);g.fill();
+  g.restore();
+}
+
+/* изпълнител: гледан отзад */
+function drawKicker(){
+  const k=scene.kicker,f=P(k.x,0,k.z),s=f.s;
+  g.fillStyle="#0004";g.beginPath();g.ellipse(f.x+.25*s,f.y,.45*s,.1*s,0,0,7);g.fill();
+  g.save();g.translate(f.x,f.y);g.scale(s,s);
+  const sw=Math.sin(k.run*Math.PI*6)*.18*(k.kick?0:1),kk=k.kick;
+  const col=k.col,skin="#d9a07a",light=col==="#f1f1f1"||col==="#f2c200",other=col==="#f1f1f1"?"#1d1d1d":"#f1f1f1";
+  // крака (десният рита)
+  limb(-.11,.85,-.11-sw*.5,.08,.15,skin);limb(.11,.85,.11+sw*.5+kk*.25,.1+kk*.3,.15,skin);
+  limb(-.11-sw*.5,.42,-.11-sw*.5,.06,.16,other);limb(.11+sw*.5+kk*.2,.45+kk*.2,.11+sw*.5+kk*.25,.1+kk*.3,.16,other);
+  limb(-.11-sw*.5,.02,-.11-sw*.5,.08,.13,"#111");limb(.11+sw*.5+kk*.25,.06+kk*.3,.11+sw*.5+kk*.25,.12+kk*.3,.13,"#111");
+  // шорти
+  g.fillStyle=other;g.fillRect(-.24,-1.02,.48,.26);
+  // фланелка с номер
+  const tg=g.createLinearGradient(-.28,0,.28,0);tg.addColorStop(0,"#0003");tg.addColorStop(.25,col);tg.addColorStop(.8,col);tg.addColorStop(1,"#0004");
+  g.fillStyle=tg;g.beginPath();g.moveTo(-.25,-.98);g.lineTo(.25,-.98);g.lineTo(.29,-1.52);g.lineTo(-.29,-1.52);g.closePath();g.fill();
+  limb(-.27,1.45,-.36-sw*.3,1.05,.12,col);limb(.27,1.45,.36+sw*.3,1.05,.12,col);
+  limb(-.36-sw*.3,1.05,-.37-sw*.3,.88,.1,skin);limb(.36+sw*.3,1.05,.37+sw*.3,.88,.1,skin);
+  g.fillStyle=light?"#1d1d1d":"#fff";g.font="800 .3px 'Baloo 2',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText("10",0,-1.25);
+  // глава отзад
+  g.fillStyle=skin;g.fillRect(-.05,-1.6,.1,.1);
+  g.fillStyle="#2a1a10";g.beginPath();g.arc(0,-1.7,.125,0,7);g.fill();
+  g.restore();
+}
+
+function drawBall(){
+  const b=scene.ball;if(b.a<=0)return;
+  const sh=P(b.x,0,b.z),p=P(b.x,b.y,b.z),r=BR*p.s;
+  g.globalAlpha=b.a*clamp(1-(b.y-BR)/3,.15,.6);g.fillStyle="#000";g.beginPath();g.ellipse(sh.x,sh.y,r*1.1,r*.35,0,0,7);g.fill();
+  // следа при полет
+  scene.trail.forEach((t,i)=>{g.globalAlpha=b.a*.12*(i+1)/scene.trail.length;g.fillStyle="#fff";g.beginPath();g.arc(t.x,t.y,t.r,0,7);g.fill()});
+  g.globalAlpha=b.a;
+  const gr=g.createRadialGradient(p.x-r*.35,p.y-r*.4,r*.1,p.x,p.y,r);gr.addColorStop(0,"#fff");gr.addColorStop(.7,"#e9ecef");gr.addColorStop(1,"#9aa3ad");
+  g.fillStyle=gr;g.beginPath();g.arc(p.x,p.y,r,0,7);g.fill();
+  g.save();g.beginPath();g.arc(p.x,p.y,r,0,7);g.clip();g.translate(p.x,p.y);g.rotate(b.rot);g.fillStyle="#22272e";
+  for(let i=0;i<5;i++){const a=i*1.2566,d=r*.82;g.beginPath();g.arc(Math.cos(a)*d,Math.sin(a)*d,r*.3,0,7);g.fill()}
+  g.beginPath();for(let i=0;i<5;i++){const a=i*1.2566-1.57;g[i?"lineTo":"moveTo"](Math.cos(a)*r*.32,Math.sin(a)*r*.32)}g.closePath();g.fill();
+  g.restore();g.globalAlpha=1;
+}
+
+function drawSwipe(){
+  const s=scene.swipe;
+  if(scene.hint){
+    const b=P(0,BR,0),t=(performance.now()%1400)/1400,y=lerp(b.y-20,b.y-150,easeOut(t)),x=b.x+(b.y-y)*.12;
+    g.globalAlpha=(1-t)*.9;g.strokeStyle="#ffd23f";g.lineWidth=5;g.lineCap="round";g.setLineDash([2,12]);
+    g.beginPath();g.moveTo(b.x,b.y-20);g.lineTo(x,y);g.stroke();g.setLineDash([]);
+    g.fillStyle="#ffd23f";g.beginPath();g.arc(x,y,7,0,7);g.fill();g.globalAlpha=1;
+  }
+  if(!s||s.pts.length<2)return;
+  g.lineCap="round";g.lineJoin="round";
+  for(let i=1;i<s.pts.length;i++){const a=s.pts[i-1],b=s.pts[i];g.strokeStyle=`rgba(255,210,63,${.25+.6*i/s.pts.length})`;g.lineWidth=3+7*i/s.pts.length;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
+}
+
+function render(){
+  g.setTransform(DPR,0,0,DPR,0,0);
+  const sh=scene.shake;if(sh){g.translate(rnd(-sh,sh),rnd(-sh,sh));scene.shake=Math.max(0,sh-.4)}
+  g.drawImage(back,0,0,W,260);
+  drawPitch();
+  drawNet();
+  const inNet=scene.ball.z>GL+.05;
+  if(inNet)drawBall();
+  drawKeeper();
+  drawPosts();
+  if(!inNet)drawBall();
+  drawKicker();
+  // светлина и винетка
+  const v=g.createRadialGradient(W/2,H*.45,H*.25,W/2,H*.5,H*.85);v.addColorStop(0,"#0000");v.addColorStop(1,"#000a");g.fillStyle=v;g.fillRect(-10,-10,W+20,H+20);
+  drawSwipe();
+  requestAnimationFrame(render);
+}
+
+/* ---------- звуци ---------- */
+let sound=true,ac;
+function actx(){ac=ac||new AudioContext();return ac}
+function tone(f,d,type="sine",w=0,v=.15,f2){if(!sound)return;try{const a=actx(),o=a.createOscillator(),gn=a.createGain(),t=a.currentTime+w;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gn).connect(a.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function noise(dur,freq,vol,q=.7){if(!sound)return;try{const a=actx(),n=a.sampleRate*dur,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource(),f=a.createBiquadFilter(),gn=a.createGain(),t=a.currentTime;s.buffer=b;f.type="bandpass";f.frequency.value=freq;f.Q.value=q;gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(vol,t+Math.min(.15,dur/4));gn.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f).connect(gn).connect(a.destination);s.start(t)}catch(e){}}
+function whistle(){if(!sound)return;try{const a=actx(),o=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),gn=a.createGain(),t=a.currentTime;o.frequency.value=2700;l.frequency.value=28;lg.gain.value=160;l.connect(lg).connect(o.frequency);gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(.07,t+.03);gn.gain.setValueAtTime(.07,t+.3);gn.gain.exponentialRampToValueAtTime(.0001,t+.38);o.connect(gn).connect(a.destination);o.start(t);l.start(t);o.stop(t+.4);l.stop(t+.4)}catch(e){}}
+const kickSnd=()=>{tone(150,.14,"sine",0,.4,45);noise(.08,2500,.15,1)};
+const cheer=big=>noise(big?2.2:1.2,big?900:500,big?.35:.14);
+const groan=()=>noise(1.1,300,.12,1.5);
+const netSnd=()=>noise(.35,4000,.08,.5);
+const postSnd=()=>{tone(1250,.5,"triangle",0,.18,1100);tone(1900,.4,"sine",0,.07)};
+
+/* ---------- анимации ---------- */
 const anims=new Set();
 function anim(dur,fn,done){const o={};anims.add(o);const t0=performance.now();(function f(now){if(o.dead)return;const t=Math.min(1,(now-t0)/dur);fn(t);if(t<1)requestAnimationFrame(f);else{anims.delete(o);done&&done()}})(t0);return o}
-function stopAll(){anims.forEach(o=>o.dead=true);anims.clear();cancelAnimationFrame(aimRaf);clearTimeout(kickTimer)}
-function flash(text,color="#ffd23f"){msg.textContent=text;msg.setAttribute("fill",color);anim(1300,t=>{msg.style.opacity=t<.15?t/.15:t>.8?(1-t)/.2:1;msg.setAttribute("font-size",(64+(t<.15?(1-t/.15)*30:0)).toFixed(0))})}
-function reset(){
-  setBall(200,470,1);setShadow(200,478,1);setKeeper(200,240);setKicker(172,500);aim.style.display="none";
-}
+let timers=[];
+const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+function stopAll(){anims.forEach(o=>o.dead=true);anims.clear();timers.forEach(clearTimeout);timers=[]}
+function flash(text,col="#ffd23f"){const m=$("msg");m.textContent=text;m.style.color=col;m.classList.add("on");later(()=>m.classList.remove("on"),1300)}
 function prompt(a,b=""){$("prompt").innerHTML=a+(b?`<small>${b}</small>`:"")}
 
-/* ---- табло ---- */
+/* ---------- вратар: поза и обхват ---------- */
+const STAND={x:0,lift:0,th:0,p:0};
+function poseFor(gx,gy){
+  const push=clamp(gx*.42,-1.4,1.4),lift=gy>1.2?Math.min(.5,(gy-1.2)*.45):0;
+  const th=clamp(Math.atan2(gx-push,Math.max(.05,gy-lift)),-1.45,1.45);
+  return{x:push,lift,th,p:1};
+}
+const mixPose=(a,b,t)=>({x:lerp(a.x,b.x,t),lift:lerp(a.lift,b.lift,t),th:lerp(a.th,b.th,t),p:lerp(a.p,b.p,t)});
+function setPose(o){Object.assign(scene.keeper,o)}
+function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=clamp(((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(px-ax-dx*t,py-ay-dy*t)}
+function saves(pose,bx,by){
+  const dx=Math.sin(pose.th),dy=Math.cos(pose.th),reach=1.6+.65*pose.p;
+  const fx=pose.x,fy=pose.lift;
+  if(segDist(bx,by,fx,fy,fx+dx*reach,fy+dy*reach)<.36)return true;
+  const sp=.6*(1-pose.p)+.1,sx=fx+dx*1.3,sy=fy+dy*1.3;
+  return segDist(bx,by,sx-dy*sp,sy+dx*sp,sx+dy*sp,sy-dx*sp)<.22;
+}
+
+/* ---------- полет на топката ---------- */
+function ballAt(sh,u){
+  const x=sh.tx*u+sh.c*u*(1-u)*2;
+  const y=lerp(BR,sh.ty,u)+4.9*sh.T*sh.T*u*(1-u);
+  return{x,y,z:GL*u};
+}
+function flyShot(sh,onCross){
+  scene.trail=[];
+  anim(sh.T*1000,u=>{
+    const b=ballAt(sh,u);Object.assign(scene.ball,b,{a:1});scene.ball.rot+=.35;
+    const p=P(b.x,b.y,b.z);scene.trail.push({x:p.x,y:p.y,r:BR*p.s});if(scene.trail.length>6)scene.trail.shift();
+  },()=>{scene.trail=[];onCross()});
+}
+function judge(sh,pose){
+  const bx=sh.tx,by=sh.ty,ax=Math.abs(bx);
+  if(by<PH+.17&&Math.abs(ax-PW)<.17)return"post";
+  if(ax<PW+.1&&Math.abs(by-PH)<.15)return"bar";
+  if(ax>PW||by>PH)return"out";
+  if(saves(pose,bx,by))return"save";
+  return"goal";
+}
+function after(res,sh,pose){
+  const b={...scene.ball};
+  if(res==="goal"){
+    netSnd();scene.shake=4;
+    anim(260,t=>{scene.ball.z=lerp(GL,GL+1.9,t);scene.ball.x=b.x*1.02;scene.ball.y=lerp(b.y,b.y*.85,t);scene.bulge={x:b.x,y:b.y,a:.55*easeOut(t)}},()=>{
+      anim(500,t=>{scene.ball.y=lerp(b.y*.85,BR,t*t);scene.ball.z=lerp(GL+1.9,GL+1.6,t);scene.bulge.a=.55*(1-t)})});
+  }else if(res==="save"){
+    const dir=b.x>=pose.x?1:-1;
+    anim(550,t=>{scene.ball.x=b.x+dir*2.6*t;scene.ball.y=Math.max(BR,b.y+Math.sin(t*Math.PI)*1.2-.5*t);scene.ball.z=lerp(GL,GL-2.5,t);scene.ball.a=1-t*.6;scene.ball.rot-=.3});
+  }else if(res==="out"){
+    anim(600,t=>{scene.ball.x=b.x*(1+.5*t);scene.ball.y=b.y+t*1.6;scene.ball.z=lerp(GL,GL+9,t);scene.ball.a=1-t;scene.ball.rot+=.3});
+  }else{ // греда
+    postSnd();scene.shake=3;
+    anim(800,t=>{scene.ball.x=lerp(b.x,b.x*.55,t);scene.ball.z=lerp(GL,4.5,t);scene.ball.y=BR+Math.abs(Math.sin(t*Math.PI*1.6))*(b.y)*(1-t);scene.ball.rot-=.25});
+  }
+}
+
+/* ---------- мач ---------- */
+let my=store.get("fb-color",0),cpu=1,diff=store.get("fb-diff",1);
+let S=null,phase="menu",first=true;
+const keeperKit=c=>c==="#f2c200"?"#22c55e":"#f2c200";
 function board(){
   $("c1").style.background=COLORS[my];$("c2").style.background=COLORS[cpu];
   const n=Math.max(5,S.you.length,S.cpu.length);
@@ -198,155 +394,143 @@ function decided(){
   if(a<=5&&b<=5&&(a<5||b<5))return ga+(5-a)<gb||gb+(5-b)<ga;
   return a===b&&ga!==gb;
 }
-
-/* ---- игра ---- */
-function newMatch(){
-  stopAll();
-  S={you:[],cpu:[]};
-  $("menu").hidden=true;$("over").hidden=true;$("board").hidden=false;
-  board();next();
+function resetScene(){
+  Object.assign(scene.ball,{x:0,y:BR,z:0,a:1});scene.trail=[];scene.bulge={x:0,y:0,a:0};
+  setPose(STAND);Object.assign(scene.kicker,{x:-1.05,z:-1.05,run:0,kick:0});scene.swipe=null;scene.hint=false;
 }
+function newMatch(){stopAll();S={you:[],cpu:[]};$("menu").hidden=true;$("over").hidden=true;$("board").hidden=false;next()}
 function next(){
   board();
   if(decided())return finish();
-  reset();
-  if(S.you.length<=S.cpu.length)startAim();else startKeep();
+  resetScene();
+  (S.you.length<=S.cpu.length?myShot:cpuShot)();
+}
+const RES_TXT={goal:"ГОЛ!",save:"Спасено!",out:"Аут!",post:"Греда!",bar:"Греда!"};
+function runUp(done){
+  const k=scene.kicker;
+  anim(520,t=>{k.x=lerp(-1.05,-.38,t);k.z=lerp(-1.05,-.42,t);k.run=t},()=>{k.kick=1;kickSnd();anim(250,t=>k.kick=1-t*.6);done()});
 }
 
 /* ти шутираш */
-function startAim(){
-  phase="aim";paint(kicker,COLORS[my]);keeperColor(COLORS[cpu]);
-  const sudden=S.you.length>=5?"Продължения! ":"";
-  prompt(sudden+"Ти шутираш ⚽","Докосни екрана, когато мерникът е там, където искаш да шутираш.");
-  whistle();aim.style.display="";aimT=rnd(0,10);
-  const sp=DIFF[diff].aimSp;let last=performance.now();
-  (function loop(now){
-    aimT+=(now-last)/1000*sp;last=now;
-    const x=200+148*Math.sin(aimT*2.1),y=235+66*Math.sin(aimT*3.3+1);
-    aim.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)})`);aim.dataset.x=x;aim.dataset.y=y;
-    aimRaf=requestAnimationFrame(loop);
-  })(last);
+function myShot(){
+  phase="aim";scene.kicker.col=COLORS[my];scene.keeper.col=keeperKit(COLORS[cpu]);
+  prompt((S.you.length>=5?"Продължения! ":"")+"Ти шутираш ⚽","Плъзни пръст от топката към вратата. По-дълго = по-високо, с извивка = извит удар.");
+  scene.hint=first;whistle();
 }
-function shoot(){
-  if(phase!=="aim")return;phase="flight";
-  cancelAnimationFrame(aimRaf);
-  const tx=+aim.dataset.x,ty=Math.min(+aim.dataset.y,GOAL.bot);
-  aim.style.display="none";prompt("…");
-  // компютърът-вратар избира накъде да се хвърли
-  const d=DIFF[diff];
-  let gx,gy;
-  if(Math.random()<d.read){gx=tx+rnd(-30,30);gy=ty+rnd(-25,25)}
-  else{gx=[rnd(95,150),rnd(170,230),rnd(250,305)][Math.random()*3|0];gy=rnd(195,285)}
-  gx=clamp(gx,85,315);gy=clamp(gy,190,288);
+function shootFromSwipe(sw){
+  const a=sw.pts[0],e=sw.pts[sw.pts.length-1];
+  const dx=e.x-a.x,dy=a.y-e.y,len=Math.hypot(dx,dy),dur=Math.max(60,sw.t1-sw.t0);
+  if(dy<W*.08){prompt("Плъзни нагоре към вратата ⬆️","Започни от топката и плъзни пръст към мястото, където искаш да шутираш.");return}
+  phase="flight";scene.hint=false;first=false;
+  // извивка: най-голямото отклонение от правата линия
+  let dev=0;for(const q of sw.pts){const d=((q.x-a.x)*dy-(a.y-q.y)*dx)/len;if(Math.abs(d)>Math.abs(dev))dev=d}
+  const speed=len/W/(dur/1000);
+  const err=.1+Math.max(0,speed-3.2)*.09;
+  const ang=Math.atan2(dx,dy);
+  // височина от дължината; посока: където лъчът на плъзгането стига тази височина на вратата
+  let ty=clamp((dy/W-.12)*4,.12,5);
+  const b0=P(0,BR,0),ys=P(0,ty,GL).y,xs=b0.x+Math.tan(ang)*(b0.y-ys);
+  let tx=onGoal(xs,ys).x+gauss()*err;ty=Math.max(BR,ty+gauss()*err*.8);
+  const T=clamp(1.02-speed*.11,.5,.95),c=clamp(-dev/W*9,-1.6,1.6);
+  const sh={tx,ty,T,c};
+  prompt("…");
+  // компютърът-вратар
+  const d=DIFF[diff];let gx,gy,t0;
+  if(Math.random()<d.read){gx=tx+gauss()*.35;gy=ty+gauss()*.3;t0=d.react+rnd(-.04,.06)}
+  else{const r=Math.random();gx=r<.2?rnd(-.6,.6):r<.6?rnd(-3.3,-1.6):rnd(1.6,3.3);gy=rnd(.2,2.2);t0=rnd(0,.08)}
+  const target=poseFor(clamp(gx,-3.6,3.6),clamp(gy,0,2.4));
   runUp(()=>{
-    kickSnd();
-    const T=700;
-    anim(T*.45,()=>{},()=>{const k0={...kp};anim(T*.5,t=>setKeeper(lerp(k0.x,gx,ease(t)),lerp(k0.y,gy,ease(t))))});
-    fly(tx,ty,T,()=>{
-      const out=tx<GOAL.x1-4||tx>GOAL.x2+4||ty<GOAL.top-4;
-      const post=!out&&(Math.abs(tx-GOAL.x1)<7||Math.abs(tx-GOAL.x2)<7||Math.abs(ty-GOAL.top)<6);
-      const saved=!out&&!post&&Math.hypot(tx-gx,ty-gy)<d.aiR;
-      if(out){S.you.push(false);flash("Аут!","#ff4f6d");miss(tx,ty);tone(200,.3,"square",0,.08)}
-      else if(post){S.you.push(false);flash("Греда!","#ff4f6d");bounce(tx,ty);tone(900,.25,"triangle",0,.2,500)}
-      else if(saved){S.you.push(false);flash("Спасено!","#ff4f6d");deflect(tx,ty);crowd(false)}
-      else{S.you.push(true);flash("ГОЛ!");goal(tx,ty);crowd(true)}
-      board();setTimeout(next,1700);
+    later(()=>anim(d.aiDive*1000,t=>setPose(mixPose(STAND,target,smooth(t)))),t0*1000);
+    flyShot(sh,()=>{
+      const prog=clamp((sh.T-t0)/d.aiDive,0,1),pose=mixPose(STAND,target,smooth(prog));
+      const res=judge(sh,pose);
+      const goal=res==="goal";S.you.push(goal);
+      flash(RES_TXT[res],goal?"#ffd23f":"#ff6b81");
+      after(res,sh,pose);
+      goal?cheer(true):res==="save"?cheer(false):groan();
+      board();later(next,2000);
     });
   });
 }
 
 /* ти пазиш */
-let dive=null,kickAt=0;
-function startKeep(){
-  phase="keep";paint(kicker,COLORS[cpu]);keeperColor(COLORS[my]);
-  const sudden=S.cpu.length>=5?"Продължения! ":"";
-  prompt(sudden+"Ти пазиш 🧤","Докосни мястото във вратата, където лети топката. Не се хвърляй преди удара!");
-  whistle();dive=null;kickAt=0;
-  kickTimer=setTimeout(cpuKick,rnd(900,2000));
+let myDive=null;
+function cpuShot(){
+  phase="keep";myDive=null;
+  scene.kicker.col=COLORS[cpu];scene.keeper.col=keeperKit(COLORS[my]);
+  prompt((S.cpu.length>=5?"Продължения! ":"")+"Ти пазиш 🧤","Докосни мястото във вратата, където лети топката. Не се хвърляй преди удара!");
+  whistle();
+  later(cpuKick,rnd(1000,2100));
 }
 function cpuKick(){
   if(phase!=="keep")return;
-  let tx,ty;
-  if(dive){ // хвърлил си се рано: компютърът шутира в другия ъгъл
-    tx=dive.x<200?rnd(270,318):rnd(82,130);ty=rnd(190,290);
-  }else if(Math.random()<.08){tx=Math.random()<.5?rnd(40,66):rnd(334,360);ty=rnd(200,290)}
-  else if(Math.random()<.05){tx=rnd(120,280);ty=rnd(150,170)}
-  else{tx=rnd(84,316);ty=rnd(186,292)}
+  const d=DIFF[diff];let tx,ty;
+  if(myDive){tx=myDive.gx<0?rnd(1.8,3.4):rnd(-3.4,-1.8);ty=rnd(.3,2.2)}
+  else if(Math.random()<.08){tx=(Math.random()<.5?-1:1)*rnd(3.9,5);ty=rnd(.4,2)}
+  else if(Math.random()<.05){tx=rnd(-2.5,2.5);ty=rnd(2.7,3.4)}
+  else{tx=(Math.random()<.5?-1:1)*Math.min(3.45,Math.abs(gauss()*1.6)+.6);ty=rnd(.15,2.35)}
+  const sh={tx,ty,T:d.cpuT*rnd(.92,1.08),c:rnd(-.7,.7)};
   runUp(()=>{
-    kickSnd();phase="keepfly";
-    const T=DIFF[diff].ballT;kickAt=performance.now();
-    fly(tx,ty,T,()=>{
+    phase="keepfly";
+    flyShot(sh,()=>{
       phase="keepres";
-      const d=DIFF[diff];
-      const out=tx<GOAL.x1-4||tx>GOAL.x2+4||ty<GOAL.top-4;
-      const saved=!out&&Math.hypot(tx-kp.x,ty-kp.y)<d.myR;
-      if(out){S.cpu.push(false);flash("Аут!","#3fc463");miss(tx,ty);crowd(false)}
-      else if(saved){S.cpu.push(false);flash("Спасено!","#3fc463");deflect(tx,ty);crowd(true)}
-      else{S.cpu.push(true);flash("Гол…","#ff4f6d");goal(tx,ty);tone(220,.4,"sawtooth",0,.06,140)}
-      board();setTimeout(next,1700);
+      const pose=myDive?mixPose(STAND,myDive.to,smooth(clamp((performance.now()-myDive.at)/(d.myDive*1000),0,1))):{...STAND};
+      const res=judge(sh,pose);
+      const goal=res==="goal";S.cpu.push(goal);
+      flash(goal?"Гол…":RES_TXT[res],goal?"#ff6b81":"#7dff9a");
+      after(res,sh,pose);
+      goal?groan():res==="save"?cheer(true):cheer(false);
+      board();later(next,2000);
     });
   });
 }
-function keeperDive(x,y){
-  if(dive||!(phase==="keep"||phase==="keepfly"))return;
-  x=clamp(x,85,315);y=clamp(y,190,288);dive={x,y};
-  const k0={...kp};anim(230,t=>setKeeper(lerp(k0.x,x,ease(t)),lerp(k0.y,y,ease(t))));
+function keeperDive(sx,sy){
+  if(myDive||!(phase==="keep"||phase==="keepfly"))return;
+  const q=onGoal(sx,sy),to=poseFor(clamp(q.x,-3.8,3.8),clamp(q.y,0,2.6));
+  myDive={gx:q.x,to,at:performance.now()};
+  anim(DIFF[diff].myDive*1000,t=>setPose(mixPose(STAND,to,smooth(t))));
 }
-
-/* общи анимации */
-function runUp(done){const x0=172,y0=500;anim(320,t=>setKicker(lerp(x0,186,t),lerp(y0,486,t)),done)}
-function fly(tx,ty,T,done){
-  anim(T,t=>{const e=t;const x=lerp(200,tx,e),y=lerp(470,ty,e)-Math.sin(Math.PI*e)*28,s=lerp(1,.45,e);
-    setBall(x,y,s);setShadow(lerp(200,tx,e),lerp(478,Math.min(ty+4,300),e),s,lerp(1,.4,e))},done);
-}
-function goal(tx,ty){
-  const g=$("goal");anim(400,t=>g.setAttribute("transform",`translate(0 ${(Math.sin(t*Math.PI*3)*3*(1-t)).toFixed(2)})`));
-  anim(450,t=>setBall(tx,lerp(ty,294,t*t),.45),null);setShadow(tx,298,.45,.3);
-}
-function deflect(tx,ty){const dx=tx<200?-1:1;anim(600,t=>setBall(tx+dx*90*t,ty-50*Math.sin(t*Math.PI)+40*t,.45,1-t*.8))}
-function miss(tx,ty){anim(500,t=>setBall(tx+(tx-200)*.25*t,ty-25*t,.45-.1*t,1-t))}
-function bounce(tx,ty){anim(700,t=>setBall(lerp(tx,200+(200-tx)*.3,t),lerp(ty,400,t)-Math.sin(t*Math.PI)*40,lerp(.45,.8,t)))}
 
 function finish(){
   phase="over";
   const a=S.you.filter(Boolean).length,b=S.cpu.filter(Boolean).length,win=a>b;
   const st=store.get("fb-stats",{});const k=diff+"";st[k]=st[k]||[0,0];st[k][win?0:1]++;store.set("fb-stats",st);
-  $("ot").textContent=win?"Победа! 🏆":"Загуба";
-  $("ot").style.color=win?"#ffd23f":"#ff8a9e";
+  $("ot").textContent=win?"Победа! 🏆":"Загуба";$("ot").style.color=win?"#ffd23f":"#ff8a9e";
   $("os").textContent=`${a} : ${b}`;
   $("om").textContent=win?"Ти спечели серията дузпи!":"Компютърът спечели този път. Опитай пак!";
-  if(win){crowd(true);[523,659,784,1047].forEach((f,i)=>tone(f,.3,"triangle",i*.14))}
-  setTimeout(()=>{$("over").hidden=false;$("again").focus()},900);
+  if(win){cheer(true);[523,659,784,1047].forEach((f,i)=>tone(f,.3,"triangle",i*.14))}
+  later(()=>{$("over").hidden=false;$("again").focus()},900);
   prompt("");
 }
 
-/* ---- меню ---- */
+/* ---------- въвеждане ---------- */
+function local(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+cv.addEventListener("pointerdown",e=>{
+  if(phase==="aim"){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}scene.swipe={pts:[local(e)],t0:performance.now(),id:e.pointerId};return}
+  if(phase==="keep"||phase==="keepfly"){e.preventDefault();const p=local(e);keeperDive(p.x,p.y)}
+});
+cv.addEventListener("pointermove",e=>{const s=scene.swipe;if(phase==="aim"&&s&&s.id===e.pointerId){s.pts.push(local(e));if(s.pts.length>60)s.pts.splice(1,1)}});
+const endSwipe=e=>{const s=scene.swipe;if(phase!=="aim"||!s||s.id!==e.pointerId)return;s.pts.push(local(e));s.t1=performance.now();shootFromSwipe(s);later(()=>{if(scene.swipe===s)scene.swipe=null},250)};
+cv.addEventListener("pointerup",endSwipe);cv.addEventListener("pointercancel",()=>{scene.swipe=null});
+
+/* ---------- меню ---------- */
 function menu(){
-  stopAll();phase="menu";reset();$("over").hidden=true;$("menu").hidden=false;$("board").hidden=true;prompt("");
+  stopAll();phase="menu";resetScene();$("over").hidden=true;$("menu").hidden=false;$("board").hidden=true;prompt("");
   $("colors").innerHTML=COLORS.map((c,i)=>`<button style="background:${c}" data-c="${i}" aria-pressed="${i===my}" aria-label="Цвят ${i+1}"></button>`).join("");
   document.querySelectorAll("#diff button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.d===diff));
   const st=store.get("fb-stats",{})[diff+""];
   $("stats").textContent=st?`${DIFF[diff].name}: ${st[0]} победи, ${st[1]} загуби`:"";
-  paint(kicker,COLORS[my]);keeperColor(COLORS[(my+1)%COLORS.length]);
+  scene.kicker.col=COLORS[my];scene.keeper.col=keeperKit(COLORS[my]);
 }
 $("colors").onclick=e=>{const b=e.target.closest("button");if(b){my=+b.dataset.c;store.set("fb-color",my);menu()}};
 $("diff").onclick=e=>{const b=e.target.closest("button");if(b){diff=+b.dataset.d;store.set("fb-diff",diff);menu()}};
-$("start").onclick=()=>{ctx();do cpu=Math.random()*COLORS.length|0;while(cpu===my);newMatch()};
+$("start").onclick=()=>{try{actx()}catch(e){}do cpu=Math.random()*COLORS.length|0;while(cpu===my);newMatch()};
 $("again").onclick=()=>newMatch();
 $("tomenu").onclick=menu;
-$("snd").onclick=e=>{e.stopPropagation();sound=!sound;$("snd").textContent=sound?"🔊":"🔇";$("snd").setAttribute("aria-pressed",!sound)};
+$("snd").onclick=()=>{sound=!sound;$("snd").textContent=sound?"🔊":"🔇";$("snd").setAttribute("aria-pressed",!sound)};
 
-svg.addEventListener("pointerdown",e=>{
-  if(phase==="aim"){e.preventDefault();shoot();return}
-  if(phase==="keep"||phase==="keepfly"){
-    e.preventDefault();
-    const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());
-    keeperDive(q.x,q.y);
-  }
-});
-addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&phase==="aim"){e.preventDefault();shoot()}});
-
-menu();
+fit();addEventListener("resize",()=>{if(Math.min(2.5,window.devicePixelRatio||1)!==DPR)fit()});
+menu();requestAnimationFrame(render);
 }
 </script>
 </body>
