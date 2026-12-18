@@ -4,12 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Детски игри</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3d40c9">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
 <style>
 body{margin:0;min-height:100vh;font:18px/1.4 "Baloo 2",system-ui,sans-serif;background:#7fd3ff;color:#18324a;display:grid;place-items:center;padding:16px;box-sizing:border-box}
+main{width:100%;max-width:420px}
 h1{font-size:clamp(34px,8vw,52px);margin:0 0 16px;text-align:center}
 ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
 a{display:block;padding:16px 24px;border-radius:20px;background:#ffb627;color:#18324a;font-weight:800;font-size:22px;text-decoration:none;box-shadow:0 5px 0 #e0901a;text-align:center}
+.install{margin-top:24px;background:#3d40c9;color:#fff;border-radius:20px;padding:14px 18px;text-align:center}
+.install button{font:inherit;font-weight:800;font-size:20px;border:0;border-radius:99px;background:#ffd23f;color:#18324a;min-height:52px;padding:0 28px;cursor:pointer;box-shadow:0 4px 0 #c99a00}
+.install p{margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -21,6 +29,38 @@ a{display:block;padding:16px 24px;border-radius:20px;background:#ffb627;color:#1
   <li><a href="futbol/">Дузпи ⚽</a></li>
   <li><a href="ambistoma/">Моята амбистома 🦎</a></li>
 </ul>
+<div class="install" id="install" hidden>
+  <p>Сложи игрите като иконка на телефона</p>
+  <button id="ib">Инсталирай 📲</button>
+</div>
+<div class="install" id="howto" hidden>
+  <p id="howtxt"></p>
+</div>
 </main>
+<script>
+{
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  let ev = null;
+  addEventListener("beforeinstallprompt", e => {
+    e.preventDefault(); ev = e;
+    document.getElementById("install").hidden = false; document.getElementById("howto").hidden = true;
+  });
+  document.getElementById("ib").onclick = async () => {
+    if (!ev) return; ev.prompt(); await ev.userChoice; ev = null;
+    document.getElementById("install").hidden = true;
+  };
+  addEventListener("appinstalled", () => { document.getElementById("install").hidden = true; });
+  // Ако браузърът не предложи бутон, показваме как се прави ръчно
+  if (!standalone) setTimeout(() => {
+    if (ev) return;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    document.getElementById("howtxt").textContent = ios
+      ? "За иконка на телефона: натисни „Сподели“ ⬆️ в Safari и избери „Добави към началния екран“."
+      : "За иконка на телефона: отвори менюто ⋮ на браузъра и избери „Инсталиране на приложението“ или „Добавяне към началния екран“.";
+    document.getElementById("howto").hidden = false;
+  }, 2500);
+}
+</script>
 </body>
 </html>
