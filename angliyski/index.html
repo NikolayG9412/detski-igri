@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Английски думи</title>
-<meta name="claude:search" content="Образователна игра за учене на английски думи за деца от 9 до 13 години. Има 12 теми и няколко режима: слушане, превод от английски на български и обратно, и спелуване с подреждане на букви. Пази най-добрите резултати и събира сгрешените думи за повторение.">
+<meta name="claude:search" content="Образователна игра за учене на английски думи за деца от 9 до 13 години. Има 12 теми и няколко режима: слушане, превод в двете посоки, изречения с липсваща дума и спелуване. Двама играчи могат да се състезават на един телефон, а сгрешените думи се събират за повторение.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#3d40c9,#15174a);--bg2:light-dark(#4f53e0,#1f2266);--ink:#fff;
---tile:light-dark(#fffdf6,#fff8e6);--tink:#18324a;--accent:#ffd23f;--ok:#3fc463;--bad:#ff4f6d;--soft:#ffffff22}
+--tile:light-dark(#fffdf6,#fff8e6);--tink:#18324a;--accent:#ffd23f;--ok:#3fc463;--bad:#ff4f6d;--soft:#ffffff22;
+--p1:#ff6b9a;--p2:#2ec5d3}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip;
@@ -20,10 +21,15 @@ h3{margin:18px 0 8px;font-size:20px}
 button{font:inherit;font-weight:700;border:0;cursor:pointer;color:inherit}
 button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 [hidden]{display:none!important}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--soft);padding:6px;border-radius:999px;margin-bottom:12px}
+.players button{min-height:48px;border-radius:999px;background:transparent;font-size:18px}
+.players button[aria-pressed=true]{background:#fff;color:#3d40c9}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 .mode{background:var(--soft);border-radius:18px;padding:10px 12px;text-align:start;min-height:64px;line-height:1.2}
 .mode small{display:block;font-weight:500;opacity:.85;font-size:14px;margin-top:2px}
 .mode[aria-pressed=true]{background:var(--accent);color:#18324a}
+.mode:disabled{opacity:.35;cursor:default}
+.duohint{font-size:15px;opacity:.85;margin:8px 0 0;text-align:center}
 .topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .topic{background:var(--tile);color:var(--tink);border-radius:22px;padding:14px 8px 10px;box-shadow:0 6px 0 #0003;display:grid;place-items:center;gap:0;min-height:132px}
 .topic .pic{font-size:40px;line-height:1.1}
@@ -45,6 +51,8 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .speak.talk{animation:pulse .6s ease-in-out 2}
 @keyframes pulse{50%{transform:scale(1.08)}}
 .word{font-size:clamp(32px,8vw,46px);font-weight:800;line-height:1.1;min-height:1.1em}
+.word.sent{font-size:clamp(22px,5.6vw,30px);line-height:1.3;font-weight:700;max-width:30ch}
+.word mark{background:none;color:var(--accent);border-bottom:3px solid var(--accent)}
 .ans{font-size:20px;min-height:1.4em;color:var(--accent)}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .opt{background:var(--tile);color:var(--tink);border-radius:20px;min-height:76px;padding:10px;font-size:clamp(18px,4.6vw,24px);line-height:1.15;box-shadow:0 5px 0 #0003;transition:transform .15s}
@@ -70,14 +78,39 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 .end h2{font-size:40px;margin:0;line-height:1.05}
 .stars{font-size:54px;letter-spacing:6px;color:#ffb627}
 .stars .off{color:#ddd}
+.vs{display:flex;justify-content:center;gap:12px;margin:12px 0 4px;flex-wrap:wrap}
+.vs div{border-radius:18px;padding:8px 20px;color:#fff;font-size:18px;min-width:130px}
+.vs b{display:block;font-size:40px;line-height:1}
 .end .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .end .row button{min-height:52px;padding:0 24px;border-radius:999px;font-size:19px;background:#3d40c9;color:#fff;box-shadow:0 5px 0 #2a2c90}
 .end .row button+button{background:#eee;color:#18324a;box-shadow:0 5px 0 #ccc}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin-top:14px;text-align:start;font-size:16px}
 .list div{background:#3d40c912;padding:6px 12px;border-radius:12px}
 .list .x{background:#ff4f6d22}
-.snd{position:fixed;right:12px;bottom:12px;width:48px;height:48px;border-radius:50%;background:var(--soft);font-size:22px}
+.list .p1{background:#ff6b9a2e}.list .p2{background:#2ec5d32e}
+.snd{position:fixed;right:12px;bottom:12px;width:48px;height:48px;border-radius:50%;background:var(--soft);font-size:22px;z-index:3}
 .note{font-size:14px;text-align:center;opacity:.8;margin-top:16px}
+
+/* двама играчи */
+#duel{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);background:var(--bg);z-index:2}
+.half{display:flex;flex-direction:column;justify-content:center;gap:8px;padding:10px 12px;overflow:hidden;border:6px solid var(--pc);border-radius:22px;margin:6px;background:color-mix(in srgb,var(--pc) 16%,var(--bg))}
+.half.p1{--pc:var(--p1);transform:rotate(180deg)}
+.half.p2{--pc:var(--p2)}
+.half .who{display:flex;justify-content:space-between;align-items:center;font-size:16px}
+.half .who b{background:var(--pc);color:#fff;border-radius:99px;padding:0 12px}
+.half .q{text-align:center;font-weight:800;font-size:clamp(22px,6vw,34px);line-height:1.15}
+.half .q.sent{font-size:clamp(17px,4.4vw,23px);font-weight:700;line-height:1.3}
+.half .q mark{background:none;color:var(--accent)}
+.half .opts{gap:8px}
+.half .opt{min-height:54px;font-size:clamp(16px,4.2vw,21px);border-radius:16px;padding:6px}
+.half.locked .opt:not(.ok){opacity:.35}
+.half .msg{min-height:1.3em;text-align:center;font-weight:800;color:var(--accent)}
+.half .rep{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#18324a;font-size:18px}
+.mid{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 10px;font-size:18px}
+.mid .s1{color:var(--p1);font-weight:800;font-size:26px}.mid .s2{color:var(--p2);font-weight:800;font-size:26px}
+.mid .back{width:44px;height:44px;font-size:20px}
+.mid .qn{opacity:.85;font-size:15px}
+body:has(#duel:not([hidden])) .snd{display:none}
 @media(prefers-reduced-motion:reduce){.speak.talk,.opt.bad,.slots.bad,.prog i{animation:none;transition:none}}
 </style>
 </head>
@@ -85,8 +118,13 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
 <main>
   <section id="home">
     <h1>Английски думи</h1>
-    <p class="sub">Избери режим и тема. Всеки кръг е 10 думи.</p>
+    <p class="sub">Избери играчи, режим и тема. Всеки кръг е 10 въпроса.</p>
+    <div class="players" role="group" aria-label="Играчи">
+      <button id="pl1" data-p="1">👤 Един играч</button>
+      <button id="pl2" data-p="2">👥 Двама играчи</button>
+    </div>
     <div class="modes" id="modes" role="group" aria-label="Режим"></div>
+    <p class="duohint" id="duohint" hidden>Двама на един телефон: сложете го на масата между вас. Всеки отговаря от своята половина и който пръв познае, взима точката. Грешен отговор блокира играча до следващия въпрос.</p>
     <button class="review" id="review" hidden><span style="font-size:28px">🔁</span><span><b>Повтори сгрешените думи</b><br><span id="rcount"></span></span></button>
     <h3>Теми</h3>
     <div class="topics" id="topics"></div>
@@ -101,7 +139,7 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
     </div>
     <div class="ask">
       <div class="hint" id="hint"></div>
-      <button class="speak" id="say" aria-label="Чуй думата">🔊</button>
+      <button class="speak" id="say" aria-label="Чуй">🔊</button>
       <div class="word" id="word"></div>
       <div class="ans" id="ans"></div>
     </div>
@@ -118,6 +156,7 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
     <div class="end">
       <h2 id="et">Браво!</h2>
       <div class="stars" id="stars"></div>
+      <div class="vs" id="vs" hidden></div>
       <p id="emsg"></p>
       <div class="list" id="list"></div>
       <div class="row">
@@ -127,110 +166,149 @@ button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
     </div>
   </section>
 </main>
+
+<section id="duel" hidden>
+  <div class="half p1" id="h1"></div>
+  <div class="mid"><span class="s1" id="ds1">0</span><button class="back" id="dback" aria-label="Край на играта">✕</button><span class="qn" id="dqn"></span><span class="s2" id="ds2">0</span></div>
+  <div class="half p2" id="h2"></div>
+</section>
+
 <button class="snd" id="snd" aria-label="Звук">🔊</button>
 <script>
 {
 const W=s=>s.split("|").map(p=>p.split("="));
+const S=s=>Object.fromEntries(s.split("|").map(p=>{const [w,en,bg]=p.split("~");return [w,[en,bg]]}));
 const TOPICS=[
- {id:"animals",name:"Животни",en:"Animals",pic:"🦊",w:W("elephant=слон|giraffe=жираф|squirrel=катерица|owl=бухал|dolphin=делфин|whale=кит|turtle=костенурка|snake=змия|bee=пчела|butterfly=пеперуда|spider=паяк|eagle=орел|wolf=вълк|fox=лисица|goat=коза|parrot=папагал|shark=акула|hedgehog=таралеж|deer=елен|bat=прилеп")},
- {id:"food",name:"Храна",en:"Food",pic:"🍝",w:W("bread=хляб|cheese=сирене|butter=масло|honey=мед|rice=ориз|soup=супа|salad=салата|chicken=пиле|potato=картоф|tomato=домат|cucumber=краставица|onion=лук|strawberry=ягода|watermelon=диня|pear=круша|juice=сок|sugar=захар|salt=сол|pepper=пипер|breakfast=закуска|dinner=вечеря")},
- {id:"home",name:"Вкъщи",en:"Home",pic:"🏠",w:W("kitchen=кухня|bedroom=спалня|bathroom=баня|window=прозорец|door=врата|table=маса|chair=стол|bed=легло|sofa=диван|mirror=огледало|lamp=лампа|fridge=хладилник|floor=под|roof=покрив|stairs=стълби|garden=градина|key=ключ|clock=часовник|wall=стена|carpet=килим")},
- {id:"school",name:"Училище",en:"School",pic:"🎒",w:W("teacher=учител|pupil=ученик|notebook=тетрадка|pencil=молив|pen=химикалка|ruler=линийка|rubber=гума|scissors=ножица|backpack=раница|desk=чин|board=дъска|lesson=урок|homework=домашна работа|break=междучасие|dictionary=речник|subject=учебен предмет|mark=оценка|classroom=класна стая|exam=изпит|timetable=разписание")},
- {id:"body",name:"Тяло",en:"Body",pic:"💪",w:W("head=глава|hair=коса|eye=око|ear=ухо|nose=нос|mouth=уста|tooth=зъб|neck=врат|shoulder=рамо|hand=ръка|finger=пръст|knee=коляно|leg=крак|foot=стъпало|back=гръб|stomach=корем|heart=сърце|face=лице|elbow=лакът|chin=брадичка")},
- {id:"clothes",name:"Дрехи",en:"Clothes",pic:"👕",w:W("shirt=риза|T-shirt=тениска|trousers=панталон|skirt=пола|dress=рокля|jacket=яке|coat=палто|sweater=пуловер|hat=шапка|scarf=шал|gloves=ръкавици|socks=чорапи|shoes=обувки|boots=ботуши|belt=колан|pyjamas=пижама|shorts=къси панталони|trainers=маратонки")},
- {id:"verbs",name:"Действия",en:"Verbs",pic:"🏃",w:W("run=тичам|jump=скачам|swim=плувам|read=чета|write=пиша|sing=пея|dance=танцувам|cook=готвя|sleep=спя|speak=говоря|listen=слушам|watch=гледам|buy=купувам|open=отварям|close=затварям|help=помагам|learn=уча|forget=забравям|remember=помня|travel=пътувам|answer=отговарям|build=строя")},
- {id:"adj",name:"Описания",en:"Adjectives",pic:"✨",w:W("tall=висок|short=нисък|fast=бърз|slow=бавен|hot=горещ|cold=студен|happy=щастлив|sad=тъжен|angry=ядосан|tired=уморен|hungry=гладен|easy=лесен|difficult=труден|cheap=евтин|expensive=скъп|clean=чист|dirty=мръсен|strong=силен|weak=слаб|beautiful=красив|dangerous=опасен|quiet=тих|loud=шумен|empty=празен")},
- {id:"weather",name:"Време и сезони",en:"Weather & time",pic:"⛅",w:W("rain=дъжд|snow=сняг|wind=вятър|cloud=облак|storm=буря|spring=пролет|summer=лято|autumn=есен|winter=зима|morning=сутрин|evening=вечер|night=нощ|today=днес|tomorrow=утре|yesterday=вчера|week=седмица|month=месец|year=година|weekend=уикенд|sunny=слънчево")},
- {id:"jobs",name:"Професии",en:"Jobs",pic:"👩‍🚒",w:W("doctor=лекар|nurse=медицинска сестра|police officer=полицай|firefighter=пожарникар|farmer=фермер|cook=готвач|driver=шофьор|pilot=пилот|engineer=инженер|artist=художник|singer=певец|actor=актьор|dentist=зъболекар|vet=ветеринар|builder=строител|scientist=учен|shop assistant=продавач|programmer=програмист|journalist=журналист|lawyer=адвокат")},
- {id:"town",name:"Град и транспорт",en:"Town",pic:"🚌",w:W("street=улица|bridge=мост|hospital=болница|library=библиотека|shop=магазин|market=пазар|park=парк|station=гара|airport=летище|museum=музей|bank=банка|bus=автобус|train=влак|plane=самолет|bike=колело|ship=кораб|traffic lights=светофар|square=площад|cinema=кино|pharmacy=аптека")},
- {id:"sport",name:"Спорт и хоби",en:"Sport & hobbies",pic:"⚽",w:W("football=футбол|basketball=баскетбол|tennis=тенис|swimming=плуване|skiing=ски|chess=шах|music=музика|painting=рисуване|photography=фотография|ball=топка|team=отбор|match=мач|goal=гол|winner=победител|coach=треньор|cycling=колоездене|guitar=китара|drums=барабани|camping=къмпинг|fishing=риболов")}
+ {id:"animals",name:"Животни",en:"Animals",pic:"🦊",w:W("elephant=слон|giraffe=жираф|squirrel=катерица|owl=бухал|dolphin=делфин|whale=кит|turtle=костенурка|snake=змия|bee=пчела|butterfly=пеперуда|spider=паяк|eagle=орел|wolf=вълк|fox=лисица|goat=коза|parrot=папагал|shark=акула|hedgehog=таралеж|deer=елен|bat=прилеп"),
+  s:S("elephant~The ___ has big ears and a long trunk.~Слонът има големи уши и дълъг хобот.|bee~The ___ makes honey.~Пчелата прави мед.|owl~The ___ sleeps in the day and flies at night.~Бухалът спи през деня и лети нощем.|spider~The ___ has eight legs.~Паякът има осем крака.|parrot~My ___ can say hello.~Моят папагал може да казва „здрасти“.|squirrel~The ___ loves nuts and lives in a tree.~Катерицата обича ядки и живее в дърво.|hedgehog~The ___ has a lot of spikes on its back.~Таралежът има много бодли на гърба си.|giraffe~The ___ has a very long neck.~Жирафът има много дълга шия.|snake~The ___ has no legs and moves on the ground.~Змията няма крака и пълзи по земята.|butterfly~A caterpillar becomes a ___.~Гъсеницата се превръща в пеперуда.")},
+ {id:"food",name:"Храна",en:"Food",pic:"🍝",w:W("bread=хляб|cheese=сирене|butter=масло|honey=мед|rice=ориз|soup=супа|salad=салата|chicken=пиле|potato=картоф|tomato=домат|cucumber=краставица|onion=лук|strawberry=ягода|watermelon=диня|pear=круша|juice=сок|sugar=захар|salt=сол|pepper=пипер|breakfast=закуска|dinner=вечеря"),
+  s:S("honey~Bees make ___.~Пчелите правят мед.|breakfast~I eat ___ every morning at seven.~Всяка сутрин в седем ям закуска.|salt~Sea water tastes of ___.~Морската вода има вкус на сол.|watermelon~A ___ is green outside and red inside.~Динята е зелена отвън и червена отвътре.|soup~It's cold, so Mum is making hot tomato ___.~Студено е, затова мама прави топла доматена супа.|bread~I buy ___ at the bakery.~Купувам хляб от фурната.|sugar~My tea is too sweet. There is too much ___ in it.~Чаят ми е твърде сладък. Има твърде много захар в него.|dinner~We have ___ at eight o'clock in the evening.~Вечеряме в осем часа вечерта.|juice~I drink a glass of orange ___.~Пия чаша портокалов сок.")},
+ {id:"home",name:"Вкъщи",en:"Home",pic:"🏠",w:W("kitchen=кухня|bedroom=спалня|bathroom=баня|window=прозорец|door=врата|table=маса|chair=стол|bed=легло|sofa=диван|mirror=огледало|lamp=лампа|fridge=хладилник|floor=под|roof=покрив|stairs=стълби|garden=градина|key=ключ|clock=часовник|wall=стена|carpet=килим"),
+  s:S("fridge~Put the milk in the ___ to keep it cold.~Сложи млякото в хладилника, за да остане студено.|mirror~I look in the ___ when I brush my hair.~Гледам се в огледалото, когато реша косата си.|key~I can't open the door. Where is my ___?~Не мога да отворя вратата. Къде ми е ключът?|kitchen~Dad is cooking in the ___.~Татко готви в кухнята.|bed~I'm tired. I'm going to ___.~Уморен съм. Отивам да си лягам.|stairs~The lift is broken, so we take the ___.~Асансьорът е развален, затова се качваме по стълбите.|clock~Look at the ___ on the wall. It's three o'clock.~Виж часовника на стената. Три часът е.|bathroom~I brush my teeth in the ___.~Мия си зъбите в банята.|roof~There is snow on the ___ of our house.~Има сняг на покрива на къщата ни.")},
+ {id:"school",name:"Училище",en:"School",pic:"🎒",w:W("teacher=учител|pupil=ученик|notebook=тетрадка|pencil=молив|pen=химикалка|ruler=линийка|rubber=гума|scissors=ножица|backpack=раница|desk=чин|board=дъска|lesson=урок|homework=домашна работа|break=междучасие|dictionary=речник|subject=учебен предмет|mark=оценка|classroom=класна стая|exam=изпит|timetable=разписание"),
+  s:S("homework~I do my ___ after school.~Пиша си домашната след училище.|dictionary~I don't know this word. I'll look it up in the ___.~Не знам тази дума. Ще я потърся в речника.|scissors~I cut the paper with ___.~Режа хартията с ножица.|rubber~I can remove pencil mistakes with a ___.~Мога да изтрия грешките с молив с гума.|ruler~I draw a straight line with a ___.~Рисувам права линия с линийка.|break~We play in the schoolyard during the ___.~Играем в училищния двор през междучасието.|timetable~Look at the ___ to see which lessons we have today.~Погледни разписанието, за да видиш какви часове имаме днес.|teacher~Our ___ writes on the board.~Нашият учител пише на дъската.|backpack~I carry my books in my ___.~Нося книгите си в раницата.")},
+ {id:"body",name:"Тяло",en:"Body",pic:"💪",w:W("head=глава|hair=коса|eye=око|ear=ухо|nose=нос|mouth=уста|tooth=зъб|neck=врат|shoulder=рамо|hand=ръка|finger=пръст|knee=коляно|leg=крак|foot=стъпало|back=гръб|stomach=корем|heart=сърце|face=лице|elbow=лакът|chin=брадичка"),
+  s:S("tooth~My ___ hurts. I need a dentist.~Боли ме зъб. Трябва ми зъболекар.|eye~Close one ___ and look through the hole.~Затвори едното си око и погледни през дупката.|nose~I smell flowers with my ___.~Помирисвам цветята с носа си.|ear~Put the phone to your ___.~Сложи телефона до ухото си.|heart~Your ___ beats faster when you run.~Сърцето ти бие по-бързо, когато тичаш.|knee~Your leg bends at the ___.~Кракът се сгъва в коляното.|elbow~Your arm bends at the ___.~Ръката се сгъва в лакътя.|finger~I wear a ring on my ___.~Нося пръстен на пръста си.|hair~She has long brown ___.~Тя има дълга кестенява коса.")},
+ {id:"clothes",name:"Дрехи",en:"Clothes",pic:"👕",w:W("shirt=риза|T-shirt=тениска|trousers=панталон|skirt=пола|dress=рокля|jacket=яке|coat=палто|sweater=пуловер|hat=шапка|scarf=шал|gloves=ръкавици|socks=чорапи|shoes=обувки|boots=ботуши|belt=колан|pyjamas=пижама|shorts=къси панталони|trainers=маратонки"),
+  s:S("gloves~It's cold. Put on your ___ to keep your hands warm.~Студено е. Сложи си ръкавиците, за да ти е топло на ръцете.|scarf~Wear a ___ around your neck.~Сложи си шал около врата.|belt~These trousers are too big. I need a ___.~Този панталон ми е голям. Трябва ми колан.|pyjamas~I sleep in my ___.~Спя с пижамата си.|trainers~Sports shoes are also called ___.~Спортните обувки се наричат още маратонки.|hat~Wear a ___ on your head in the sun.~Носи шапка на главата си на слънце.|socks~I put on my ___ before my shoes.~Обувам чорапите преди обувките.|shorts~It's very hot, so I'm wearing ___ and a T-shirt.~Много е горещо, затова съм с къси панталони и тениска.")},
+ {id:"verbs",name:"Действия",en:"Verbs",pic:"🏃",w:W("run=тичам|jump=скачам|swim=плувам|read=чета|write=пиша|sing=пея|dance=танцувам|cook=готвя|sleep=спя|speak=говоря|listen=слушам|watch=гледам|buy=купувам|open=отварям|close=затварям|help=помагам|learn=уча|forget=забравям|remember=помня|travel=пътувам|answer=отговарям|build=строя"),
+  s:S("swim~I can ___ in the sea.~Мога да плувам в морето.|sing~She can ___ beautiful songs.~Тя може да пее красиви песни.|read~I like to ___ books before bed.~Обичам да чета книги преди лягане.|forget~Don't ___ your keys!~Не забравяй ключовете си!|cook~My grandma likes to ___ dinner for us.~Баба ми обича да ни готви вечеря.|sleep~I ___ eight hours every night.~Спя по осем часа всяка нощ.|answer~Can you ___ my question?~Можеш ли да отговориш на въпроса ми?|buy~I want to ___ a new phone.~Искам да си купя нов телефон.|travel~We ___ to Greece by car every summer.~Всяко лято пътуваме до Гърция с кола.|learn~We ___ English at school.~Учим английски в училище.")},
+ {id:"adj",name:"Описания",en:"Adjectives",pic:"✨",w:W("tall=висок|short=нисък|fast=бърз|slow=бавен|hot=горещ|cold=студен|happy=щастлив|sad=тъжен|angry=ядосан|tired=уморен|hungry=гладен|easy=лесен|difficult=труден|cheap=евтин|expensive=скъп|clean=чист|dirty=мръсен|strong=силен|weak=слаб|beautiful=красив|dangerous=опасен|quiet=тих|loud=шумен|empty=празен"),
+  s:S("hungry~I want to eat. I'm ___.~Искам да ям. Гладен съм.|tired~I didn't sleep last night. I'm very ___.~Не спах снощи. Много съм уморен.|expensive~This phone costs 2000 euros. It's very ___.~Този телефон струва 2000 евро. Много е скъп.|cheap~This pen costs only 50 cents. It's ___.~Тази химикалка струва само 50 цента. Евтина е.|empty~There is nothing in the box. It's ___.~В кутията няма нищо. Празна е.|dangerous~Don't swim here. The sea is ___ today.~Не плувай тук. Морето днес е опасно.|quiet~Be ___! The baby is sleeping.~Тихо! Бебето спи.|happy~It's my birthday! I'm so ___.~Рожденият ми ден е! Толкова съм щастлив.|difficult~This test is very ___. I can't answer the questions.~Този тест е много труден. Не мога да отговоря на въпросите.|fast~A cheetah can run very ___.~Гепардът може да тича много бързо.")},
+ {id:"weather",name:"Време и сезони",en:"Weather & time",pic:"⛅",w:W("rain=дъжд|snow=сняг|wind=вятър|cloud=облак|storm=буря|spring=пролет|summer=лято|autumn=есен|winter=зима|morning=сутрин|evening=вечер|night=нощ|today=днес|tomorrow=утре|yesterday=вчера|week=седмица|month=месец|year=година|weekend=уикенд|sunny=слънчево"),
+  s:S("autumn~In ___, the leaves fall from the trees.~През есента листата падат от дърветата.|winter~In ___, it snows and we go skiing.~През зимата вали сняг и караме ски.|summer~In ___, we go to the beach.~През лятото ходим на плаж.|yesterday~___ was Monday, so today is Tuesday.~Вчера беше понеделник, така че днес е вторник.|tomorrow~Today is Friday, so ___ is Saturday.~Днес е петък, така че утре е събота.|weekend~Saturday and Sunday are the ___.~Събота и неделя са уикендът.|rain~Take an umbrella. There is a lot of ___ today.~Вземи чадър. Днес вали много.|month~January is the first ___ of the year.~Януари е първият месец от годината.|week~There are seven days in a ___.~В една седмица има седем дни.|night~The moon and the stars come out at ___.~Луната и звездите излизат нощем.")},
+ {id:"jobs",name:"Професии",en:"Jobs",pic:"👩‍🚒",w:W("doctor=лекар|nurse=медицинска сестра|police officer=полицай|firefighter=пожарникар|farmer=фермер|cook=готвач|driver=шофьор|pilot=пилот|engineer=инженер|artist=художник|singer=певец|actor=актьор|dentist=зъболекар|vet=ветеринар|builder=строител|scientist=учен|shop assistant=продавач|programmer=програмист|journalist=журналист|lawyer=адвокат"),
+  s:S("dentist~A ___ looks after your teeth.~Зъболекарят се грижи за зъбите ти.|vet~Take your sick dog to the ___.~Заведи болното си куче при ветеринаря.|pilot~The ___ flies the plane.~Пилотът управлява самолета.|firefighter~The ___ puts out fires.~Пожарникарят гаси пожари.|farmer~The ___ grows vegetables and keeps cows.~Фермерът отглежда зеленчуци и крави.|programmer~A ___ writes code for computers.~Програмистът пише код за компютри.|journalist~The ___ writes news for the newspaper.~Журналистът пише новини за вестника.|builder~The ___ is building a new house.~Строителят строи нова къща.|artist~The ___ is painting a picture.~Художникът рисува картина.|lawyer~A ___ helps people in court.~Адвокатът помага на хората в съда.")},
+ {id:"town",name:"Град и транспорт",en:"Town",pic:"🚌",w:W("street=улица|bridge=мост|hospital=болница|library=библиотека|shop=магазин|market=пазар|park=парк|station=гара|airport=летище|museum=музей|bank=банка|bus=автобус|train=влак|plane=самолет|bike=колело|ship=кораб|traffic lights=светофар|square=площад|cinema=кино|pharmacy=аптека"),
+  s:S("library~I borrow books from the ___.~Взимам книги от библиотеката.|airport~We get on the plane at the ___.~Качваме се на самолета на летището.|station~The train leaves from the ___ at nine.~Влакът тръгва от гарата в девет.|pharmacy~You can buy medicine at the ___.~Можеш да купиш лекарства от аптеката.|hospital~The ambulance takes the man to the ___.~Линейката откарва мъжа в болницата.|museum~We saw old dinosaur bones at the ___.~Видяхме стари кости от динозаври в музея.|bridge~We walk over the ___ to cross the river.~Минаваме по моста, за да прекосим реката.|traffic lights~Stop when the ___ are red.~Спри, когато светофарът свети червено.|cinema~We watch a new film at the ___.~Гледаме нов филм в киното.|bank~Dad keeps his money in the ___.~Татко държи парите си в банката.")},
+ {id:"sport",name:"Спорт и хоби",en:"Sport & hobbies",pic:"⚽",w:W("football=футбол|basketball=баскетбол|tennis=тенис|swimming=плуване|skiing=ски|chess=шах|music=музика|painting=рисуване|photography=фотография|ball=топка|team=отбор|match=мач|goal=гол|winner=победител|coach=треньор|cycling=колоездене|guitar=китара|drums=барабани|camping=къмпинг|fishing=риболов"),
+  s:S("chess~In ___, you move the king and the queen.~В шаха местиш царя и царицата.|goal~He kicked the ball and scored a ___!~Той ритна топката и вкара гол!|coach~Our ___ tells us how to play better.~Треньорът ни казва как да играем по-добре.|winner~She finished first. She is the ___.~Тя завърши първа. Тя е победителката.|guitar~The ___ has six strings.~Китарата има шест струни.|team~There are eleven players in a football ___.~Във футболния отбор има единайсет играчи.|fishing~We need a rod and a hook to go ___.~Трябват ни въдица и кука, за да отидем на риболов.|tennis~In ___, you hit the ball over the net with a racket.~В тениса удряш топката над мрежата с ракета.|swimming~___ is my favourite sport. I go to the pool every day.~Плуването е любимият ми спорт. Ходя на басейна всеки ден.")}
 ];
 const MODES=[
  {id:"mix",name:"Микс",d:"Всички режими наред"},
  {id:"listen",name:"Чуй",d:"Чуй и избери превода"},
  {id:"en",name:"EN → BG",d:"Английска дума, избери българската"},
  {id:"bg",name:"BG → EN",d:"Българска дума, избери английската"},
+ {id:"sent",name:"Изречения",d:"Коя дума липсва?"},
  {id:"spell",name:"Спелувай",d:"Подреди буквите"}
 ];
-const ROUND=10,KINDS=["listen","en","bg","spell"];
+const ROUND=10;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const byId=id=>TOPICS.find(t=>t.id===id);
-let sound=true,ac,G=null,mode=store.get("en-mode","mix"),canSpeak=!!window.speechSynthesis,voice=null;
+const wordOf=q=>byId(q[0])?.w.find(w=>w[0]===q[1]);
+const sentOf=q=>byId(q[0])?.s?.[q[1]];
+let sound=true,ac,G=null,D=null,mode=store.get("en-mode","mix"),players=store.get("en-players",1),canSpeak=!!window.speechSynthesis,voice=null,dTimer;
 if(!canSpeak)$("nov").hidden=false;
 
 function tone(f,d=.15,type="sine",w=0){if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const yay=()=>{tone(660,.12);tone(880,.12,"sine",.1);tone(1320,.2,"sine",.2)};
+const fanfare=()=>[523,659,784,1047].forEach((f,k)=>tone(f,.25,"triangle",k*.13));
 function pickVoice(){const v=speechSynthesis.getVoices();voice=v.find(x=>/^en[-_]GB/i.test(x.lang))||v.find(x=>/^en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
 if(canSpeak){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function speak(t,rate=.85){if(!sound||!canSpeak)return;try{const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";if(voice)u.voice=voice;u.rate=rate;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 
+/* изречения */
+const filled=(s,w)=>{const t=s.replace("___",w);return s.startsWith("___")?t[0].toUpperCase()+t.slice(1):t};
+const filledHtml=(s,w)=>{const [a,b]=s.split("___"),x=a?w:w[0].toUpperCase()+w.slice(1);return esc(a)+"<mark>"+esc(x)+"</mark>"+esc(b)};
+const gapHtml=s=>esc(s).replace("___","<mark>_____</mark>");
+
 /* сгрешени думи: [topicId, english] */
-const missed=()=>store.get("en-missed",[]);
+const missed=()=>store.get("en-missed",[]).filter(wordOf);
 function addMiss(q){const m=missed();if(!m.some(x=>x[0]===q[0]&&x[1]===q[1])){m.push(q);store.set("en-missed",m)}}
 function delMiss(q){store.set("en-missed",missed().filter(x=>!(x[0]===q[0]&&x[1]===q[1])))}
-const wordOf=q=>byId(q[0])?.w.find(w=>w[0]===q[1]);
 
-function show(id){for(const s of["home","game","end"])$(s).hidden=s!==id;scrollTo(0,0)}
+/* видове въпроси */
+function kindsFor(q,duo){const k=["listen","en","bg"];if(sentOf(q))k.push("sent");if(!duo)k.push("spell");return k}
+function makeQs(tid,duo){
+  let pool=tid==="review"?missed():byId(tid).w.map(w=>[tid,w[0]]);
+  let m=mode;if(duo&&m==="spell")m="mix";
+  if(m==="sent"){const p=pool.filter(sentOf);if(p.length)pool=p;else m="mix"}
+  pool=shuffle(pool.slice()).slice(0,ROUND);
+  return pool.map((q,k)=>{const ks=kindsFor(q,duo);return{q,kind:m==="mix"?ks[(k+(Math.random()*ks.length|0))%ks.length]:ks.includes(m)?m:"en"}});
+}
+function options(Q){const t=byId(Q.q[0]),w=wordOf(Q.q);return shuffle([w,...shuffle(t.w.filter(x=>x[0]!==w[0])).slice(0,3)]).map(x=>x[0])}
+const optLabel=(Q,en)=>{const x=byId(Q.q[0]).w.find(y=>y[0]===en);return Q.kind==="bg"||Q.kind==="sent"?x[0]:x[1]};
+
+function show(id){for(const s of["home","game","end"])$(s).hidden=s!==id;$("duel").hidden=id!=="duel";scrollTo(0,0)}
 function home(){
-  G=null;
-  $("modes").innerHTML=MODES.map(m=>`<button class="mode" data-m="${m.id}" aria-pressed="${m.id===mode}">${m.name}<small>${m.d}</small></button>`).join("");
-  $("topics").innerHTML=TOPICS.map(t=>{const b=store.get(`en-best-${t.id}-${mode}`,null);return `<button class="topic" data-t="${t.id}"><span class="pic">${t.pic}</span><b>${t.name}</b><small>${t.en} · ${t.w.length} думи</small><span class="best">${b!=null?"Рекорд: "+b+"/"+ROUND:""}</span></button>`}).join("");
-  const m=missed().filter(wordOf);
-  $("review").hidden=!m.length;$("rcount").textContent=m.length+(m.length===1?" дума":" думи");
+  G=null;D=null;clearTimeout(dTimer);
+  $("pl1").setAttribute("aria-pressed",players===1);$("pl2").setAttribute("aria-pressed",players===2);
+  $("modes").innerHTML=MODES.map(m=>`<button class="mode" data-m="${m.id}" aria-pressed="${m.id===mode}" ${players===2&&m.id==="spell"?"disabled":""}>${m.name}<small>${players===2&&m.id==="spell"?"Само за един играч":m.d}</small></button>`).join("");
+  $("duohint").hidden=players!==2;
+  $("topics").innerHTML=TOPICS.map(t=>{const b=players===1?store.get(`en-best-${t.id}-${mode}`,null):null;return `<button class="topic" data-t="${t.id}"><span class="pic">${t.pic}</span><b>${t.name}</b><small>${t.en} · ${t.w.length} думи</small><span class="best">${b!=null?"Рекорд: "+b+"/"+ROUND:""}</span></button>`}).join("");
+  const m=missed();
+  $("review").hidden=!m.length||players!==1;$("rcount").textContent=m.length+(m.length===1?" дума":" думи");
   show("home");
 }
-$("modes").onclick=e=>{const b=e.target.closest(".mode");if(b){mode=b.dataset.m;store.set("en-mode",mode);home()}};
-$("topics").onclick=e=>{const b=e.target.closest(".topic");if(b)start(b.dataset.t)};
+$("pl1").onclick=()=>{players=1;store.set("en-players",1);home()};
+$("pl2").onclick=()=>{players=2;store.set("en-players",2);home()};
+$("modes").onclick=e=>{const b=e.target.closest(".mode");if(b&&!b.disabled){mode=b.dataset.m;store.set("en-mode",mode);home()}};
+$("topics").onclick=e=>{const b=e.target.closest(".topic");if(b)(players===2?startDuel:start)(b.dataset.t)};
 $("review").onclick=()=>start("review");
 
-function start(tid){
-  let pool=tid==="review"?missed().filter(wordOf):byId(tid).w.map(w=>[tid,w[0]]);
-  pool=shuffle(pool.slice());
-  const n=Math.min(ROUND,pool.length);
-  const qs=pool.slice(0,n).map((q,k)=>({q,kind:mode==="mix"?KINDS[k%4]:mode}));
-  if(mode==="mix")shuffle(qs);
-  G={tid,qs,k:0,pts:0,streak:0,res:[]};
-  show("game");newQ();
-}
+/* ---------- един играч ---------- */
+function start(tid){G={tid,qs:makeQs(tid,false),k:0,pts:0,streak:0,res:[]};show("game");newQ()}
 function newQ(){
-  const Q=G.qs[G.k],t=byId(Q.q[0]),w=wordOf(Q.q);
+  const Q=G.qs[G.k],w=wordOf(Q.q);
   Object.assign(G,{miss:false,done:false,used:0});
   if(Q.kind==="spell"){
-    const letters=[...w[0]].filter(c=>/[a-z]/i.test(c)).map(c=>c.toLowerCase());
-    let order=shuffle(letters.map((_,i)=>i));
-    if(letters.length>1)while(order.every((v,i)=>letters[v]===letters[i]))order=shuffle(order);
-    G.tiles=order.map(i=>letters[i]);G.fill=[];
-  }else{
-    const pool=shuffle(t.w.filter(x=>x[0]!==w[0])).slice(0,3);
-    G.opts=shuffle([w,...pool]).map(x=>x[0]);
-  }
+    const L=letters(w);let order=shuffle(L.map((_,i)=>i));
+    if(L.length>1)while(order.every((v,i)=>L[v]===L[i]))order=shuffle(order);
+    G.tiles=order.map(i=>L[i]);G.fill=[];
+  }else G.opts=options(Q);
   draw();
-  if(Q.kind!=="bg")setTimeout(say,300);
+  if(Q.kind==="listen"||Q.kind==="en"||Q.kind==="spell")setTimeout(say,300);
 }
+const HINTS={listen:"Чуй думата и избери превода",en:"Какво значи на български?",bg:"Как е на английски?",spell:"Напиши думата на английски",sent:"Коя дума липсва?"};
 function draw(){
-  const Q=G.qs[G.k],t=byId(Q.q[0]),w=wordOf(Q.q),done=G.done;
+  const Q=G.qs[G.k],t=byId(Q.q[0]),w=wordOf(Q.q),done=G.done,s=sentOf(Q.q);
   $("bar").style.width=(G.k/G.qs.length*100)+"%";$("pts").textContent=G.pts;
   $("streak").textContent=G.streak>=3?"🔥"+G.streak:"";
-  const hints={listen:"Чуй думата и избери превода",en:"Какво значи на български?",bg:"Как е на английски?",spell:"Напиши думата на английски"};
-  $("hint").textContent=(G.tid==="review"?t.name+" · ":"")+hints[Q.kind];
-  const sayBtn=$("say");sayBtn.hidden=Q.kind==="bg"&&!done;sayBtn.classList.toggle("sm",Q.kind!=="listen");
-  let top="",bot="";
-  if(Q.kind==="listen"){top=done||!canSpeak?w[0]:"";bot=done?w[1]:""}
-  if(Q.kind==="en"){top=w[0];bot=done?w[1]:""}
-  if(Q.kind==="bg"){top=w[1];bot=done?w[0]:""}
-  if(Q.kind==="spell"){top=w[1];bot=done?w[0]:""}
-  $("word").textContent=top;$("ans").textContent=bot;
+  $("hint").textContent=(G.tid==="review"?t.name+" · ":"")+HINTS[Q.kind];
+  const sayBtn=$("say");sayBtn.hidden=(Q.kind==="bg"||Q.kind==="sent")&&!done;sayBtn.classList.toggle("sm",Q.kind!=="listen");
+  const wd=$("word");wd.classList.toggle("sent",Q.kind==="sent");
+  let bot="";
+  if(Q.kind==="sent"){wd.innerHTML=done?filledHtml(s[0],w[0]):gapHtml(s[0]);bot=done?s[1]:""}
+  else{
+    let top="";
+    if(Q.kind==="listen"){top=done||!canSpeak?w[0]:"";bot=done?w[1]:""}
+    if(Q.kind==="en"){top=w[0];bot=done?w[1]:""}
+    if(Q.kind==="bg"||Q.kind==="spell"){top=w[1];bot=done?w[0]:""}
+    wd.textContent=top;
+  }
+  $("ans").textContent=bot;
   const spell=Q.kind==="spell";$("spell").hidden=!spell;$("opts").hidden=spell;
   if(spell)drawSpell(w);
-  else $("opts").innerHTML=G.opts.map(en=>{const x=t.w.find(y=>y[0]===en),label=Q.kind==="bg"?x[0]:x[1];
-    return `<button class="opt${done&&en===w[0]?" ok":""}" data-en="${esc(en)}">${esc(label)}</button>`}).join("");
+  else $("opts").innerHTML=G.opts.map(en=>`<button class="opt${done&&en===w[0]?" ok":""}" data-en="${esc(en)}">${esc(optLabel(Q,en))}</button>`).join("");
   $("next").hidden=!done;
 }
+const letters=w=>[...w[0]].filter(c=>/[a-z]/i.test(c)).map(c=>c.toLowerCase());
 function drawSpell(w){
-  let k=0;const target=[...w[0]];
-  $("slots").innerHTML=target.map(c=>{
+  let k=0;
+  $("slots").innerHTML=[...w[0]].map(c=>{
     if(c===" ")return `<span class="slot gap"></span>`;
     if(!/[a-z]/i.test(c))return `<span class="slot fixed">${esc(c)}</span>`;
     const f=G.fill[k],cur=k===G.fill.length&&!G.done;k++;
@@ -239,25 +317,23 @@ function drawSpell(w){
   $("tiles").innerHTML=G.tiles.map((c,i)=>`<button class="tile" data-i="${i}" ${G.fill.includes(i)||G.done?"disabled":""} aria-label="${c}">${c}</button>`).join("");
   $("undo").disabled=G.done;$("help").disabled=G.done;
 }
-function say(){if(!G||G.k>=G.qs.length||$("game").hidden)return;speak(wordOf(G.qs[G.k].q)[0]);const b=$("say");b.classList.remove("talk");void b.offsetWidth;b.classList.add("talk")}
+function sayText(Q){const w=wordOf(Q.q),s=sentOf(Q.q);return Q.kind==="sent"&&s?filled(s[0],w[0]):w[0]}
+function say(){if(!G||G.k>=G.qs.length||$("game").hidden)return;speak(sayText(G.qs[G.k]));const b=$("say");b.classList.remove("talk");void b.offsetWidth;b.classList.add("talk")}
 $("say").onclick=say;
 
 function right(){
   const Q=G.qs[G.k];G.done=true;
   const clean=!G.miss&&!G.used;
   if(clean){G.pts++;G.streak++;if(G.tid==="review")delMiss(Q.q)}else{G.streak=0;addMiss(Q.q)}
-  G.res.push([Q.q,clean]);
-  tone(660,.12);tone(880,.12,"sine",.1);tone(1320,.2,"sine",.2);
-  setTimeout(()=>speak(wordOf(Q.q)[0]),250);
-  draw();$("next").focus();snap();
+  G.res.push([Q.q,clean]);yay();
+  setTimeout(()=>speak(sayText(Q),Q.kind==="sent"?.9:.85),250);
+  draw();$("next").focus();
 }
 function wrong(){G.miss=true;G.streak=0;tone(200,.2,"square");$("streak").textContent=""}
-
 $("opts").onclick=e=>{
   const b=e.target.closest(".opt");if(!b||G.done||b.classList.contains("bad"))return;
   if(b.dataset.en===wordOf(G.qs[G.k].q)[0])right();else{b.classList.add("bad");wrong()}
 };
-function letters(w){return[...w[0]].filter(c=>/[a-z]/i.test(c)).map(c=>c.toLowerCase())}
 function place(i){
   const w=wordOf(G.qs[G.k].q),L=letters(w);
   if(G.done||G.fill.includes(i)||G.fill.length>=L.length)return;
@@ -271,10 +347,10 @@ function place(i){
 $("tiles").onclick=e=>{const b=e.target.closest(".tile");if(b)place(+b.dataset.i)};
 $("undo").onclick=()=>{if(G.done||!G.fill.length)return;G.fill.pop();drawSpell(wordOf(G.qs[G.k].q))};
 $("help").onclick=()=>{
-  if(G.done)return;const w=wordOf(G.qs[G.k].q),L=letters(w);
+  if(G.done)return;const L=letters(wordOf(G.qs[G.k].q));
   let ok=0;while(ok<G.fill.length&&G.tiles[G.fill[ok]]===L[ok])ok++;
-  G.fill.length=ok;const need=L[ok];
-  const i=G.tiles.findIndex((c,j)=>c===need&&!G.fill.includes(j));
+  G.fill.length=ok;
+  const i=G.tiles.findIndex((c,j)=>c===L[ok]&&!G.fill.includes(j));
   G.used++;if(i>=0)place(i);
 };
 addEventListener("keydown",e=>{
@@ -285,27 +361,84 @@ addEventListener("keydown",e=>{
   if(e.key==="Backspace"){e.preventDefault();$("undo").click();return}
   if(/^[a-z]$/i.test(e.key)){const i=G.tiles.findIndex((c,j)=>c===e.key.toLowerCase()&&!G.fill.includes(j));if(i>=0)place(i)}
 });
-
-$("next").onclick=()=>{G.k++;if(G.k>=G.qs.length)end();else newQ();snap()};
+$("next").onclick=()=>{G.k++;if(G.k>=G.qs.length)end();else newQ()};
 function end(){
   const n=G.qs.length,r=G.pts/n,st=r>=.9?3:r>=.6?2:1;
   if(G.tid!=="review"){const key=`en-best-${G.tid}-${mode}`,prev=store.get(key,null);if(prev==null||G.pts>prev)store.set(key,G.pts)}
+  $("stars").hidden=false;$("vs").hidden=true;
   $("stars").innerHTML=[1,2,3].map(k=>`<span class="${k<=st?"":"off"}">★</span>`).join("");
   $("et").textContent=st===3?"Отлично!":st===2?"Браво!":"Добър опит!";
   const bad=G.res.filter(x=>!x[1]).length;
   $("emsg").textContent=`${G.pts} от ${n} верни от първия път.`+(bad?` ${bad} ${bad===1?"дума отиде":"думи отидоха"} в „Повтори сгрешените“.`:"");
   $("list").innerHTML=G.res.map(([q,ok])=>{const w=wordOf(q);return `<div class="${ok?"":"x"}">${ok?"✓":"✗"} <b>${esc(w[0])}</b> – ${esc(w[1])}</div>`}).join("");
-  $("bar").style.width="100%";
-  [523,659,784,1047].forEach((f,k)=>tone(f,.25,"triangle",k*.13));
-  G.fin=true;show("end");snap();
+  $("bar").style.width="100%";fanfare();
+  G.fin=true;show("end");
 }
-$("again").onclick=()=>{const t=G.tid;if(t==="review"&&!missed().filter(wordOf).length)home();else start(t)};
+
+/* ---------- двама играчи ---------- */
+function startDuel(tid){
+  clearTimeout(dTimer);
+  D={tid,qs:makeQs(tid,true),k:0,score:[0,0],res:[]};
+  show("duel");dNew();
+}
+function dNew(){
+  const Q=D.qs[D.k];D.opts=options(Q);D.locked=[false,false];D.done=false;D.winner=null;
+  dDraw();
+  if(Q.kind==="listen"||Q.kind==="en")setTimeout(()=>speak(wordOf(Q.q)[0]),300);
+}
+function dHalf(p){
+  const Q=D.qs[D.k],w=wordOf(Q.q),s=sentOf(Q.q),done=D.done;
+  let q="",cls="q";
+  if(Q.kind==="sent"){cls+=" sent";q=done?filledHtml(s[0],w[0]):gapHtml(s[0])}
+  else if(Q.kind==="listen")q=done||!canSpeak?esc(w[0])+(done?" = "+esc(w[1]):""):"🔊 Слушай…";
+  else if(Q.kind==="en")q=esc(w[0])+(done?" = "+esc(w[1]):"");
+  else q=esc(w[1])+(done?" = "+esc(w[0]):"");
+  const msg=done?(D.winner===p?"Точка за теб! 🎉":D.winner==null?"Никой не позна":"Другият беше по-бърз"):D.locked[p]?"Грешка! Изчакай следващия въпрос":"";
+  return `<div class="who"><b>Играч ${p+1}</b><span>${HINTS[Q.kind]}</span>${Q.kind==="listen"?`<button class="rep" data-rep aria-label="Чуй пак">🔊</button>`:"<span></span>"}</div>
+  <div class="${cls}">${q}</div>
+  <div class="opts">${D.opts.map(en=>`<button class="opt${done&&en===w[0]?" ok":""}" data-p="${p}" data-en="${esc(en)}">${esc(optLabel(Q,en))}</button>`).join("")}</div>
+  <div class="msg">${msg}</div>`;
+}
+function dDraw(){
+  for(const p of[0,1]){const h=$("h"+(p+1));h.innerHTML=dHalf(p);h.classList.toggle("locked",D.locked[p]||D.done)}
+  $("ds1").textContent=D.score[0];$("ds2").textContent=D.score[1];
+  $("dqn").textContent=`${D.k+1} / ${D.qs.length}`;
+}
+function dFinish(winner){
+  const Q=D.qs[D.k];D.done=true;D.winner=winner;
+  if(winner!=null){D.score[winner]++;yay()}else tone(200,.25,"square");
+  D.res.push([Q.q,winner]);dDraw();
+  setTimeout(()=>speak(sayText(Q),.9),200);
+  dTimer=setTimeout(()=>{if(!D)return;D.k++;if(D.k>=D.qs.length)dEnd();else dNew()},Q.kind==="sent"?2600:1700);
+}
+$("duel").addEventListener("click",e=>{
+  if(!D)return;
+  if(e.target.closest("[data-rep]")){speak(wordOf(D.qs[D.k].q)[0]);return}
+  const b=e.target.closest(".opt");if(!b||D.done)return;
+  const p=+b.dataset.p;if(D.locked[p])return;
+  if(b.dataset.en===wordOf(D.qs[D.k].q)[0])dFinish(p);
+  else{D.locked[p]=true;tone(200,.2,"square");if(D.locked[0]&&D.locked[1])dFinish(null);else{dDraw();$("h"+(p+1)).querySelector(`.opt[data-en="${CSS.escape(b.dataset.en)}"]`)?.classList.add("bad")}}
+});
+$("dback").onclick=home;
+function dEnd(){
+  const [a,b]=D.score;
+  $("stars").hidden=true;$("vs").hidden=false;
+  $("et").textContent=a===b?"Равенство!":`Играч ${a>b?1:2} печели! 🏆`;
+  $("vs").innerHTML=`<div style="background:var(--p1)">Играч 1<b>${a}</b></div><div style="background:var(--p2)">Играч 2<b>${b}</b></div>`;
+  $("emsg").textContent="Думите от играта:";
+  $("list").innerHTML=D.res.map(([q,wn])=>{const w=wordOf(q);return `<div class="${wn==null?"x":"p"+(wn+1)}">${wn==null?"✗":wn===0?"①":"②"} <b>${esc(w[0])}</b> – ${esc(w[1])}</div>`}).join("");
+  fanfare();D.fin=true;show("end");
+}
+
+$("again").onclick=()=>{
+  if(D)return startDuel(D.tid);
+  const t=G.tid;if(t==="review"&&!missed().length)home();else start(t);
+};
 $("home2").onclick=home;
 $("back").onclick=home;
 $("snd").onclick=()=>{sound=!sound;$("snd").textContent=sound?"🔊":"🔇";$("snd").setAttribute("aria-pressed",!sound);if(!sound&&canSpeak)speechSynthesis.cancel()};
 
 const hot=window.claude?.hot;
-function snap(){}
 hot?.snapshot(()=>G&&!G.fin?{G}:{});
 function boot(d){if(d?.G?.qs&&d.G.qs.every(Q=>wordOf(Q.q))){G=d.G;show("game");draw()}else home()}
 hot?.ready?hot.ready(boot):boot(hot?.data??{});
