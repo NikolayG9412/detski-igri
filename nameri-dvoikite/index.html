@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Намери двойките</title>
+<meta name="claude:search" content="Детска игра на памет с животни: детето обръща карти и търси двойки еднакви животинчета. Има три нива на трудност, брояч на ходове, звезди и звуци при познаване. Прилича на класическата игра Memory / Concentration с весела горска картина.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--sky:light-dark(#7fd3ff,#1b2a55);--hill:light-dark(#5cc46a,#1f5a3a);--hill2:light-dark(#43a856,#17472e);
+--ink:light-dark(#18324a,#f2f6ff);--card:light-dark(#ffb627,#ffb627);--cardb:light-dark(#e0901a,#c9780f);
+--face:light-dark(#fffdf6,#fff8e6);--accent:#ff4f6d;--panel:light-dark(#ffffffd9,#0f1a36d9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip;
+background:radial-gradient(ellipse 80% 40% at 20% 100%,var(--hill2) 60%,transparent 61%),radial-gradient(ellipse 90% 45% at 85% 105%,var(--hill) 60%,transparent 61%),var(--sky)}
+.sun{position:fixed;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:light-dark(#ffe35c,#f5f1d0);box-shadow:0 0 0 24px light-dark(#ffe35c55,#f5f1d022);z-index:-1}
+.cloud{position:fixed;height:34px;border-radius:40px;background:light-dark(#fff,#ffffff22);z-index:-1;animation:drift 60s linear infinite}
+.cloud::before{content:"";position:absolute;width:50%;height:150%;left:20%;bottom:30%;border-radius:50%;background:inherit}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+main{max-width:900px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.05;margin:4px 0 2px;font-weight:800;text-align:center;color:light-dark(#18324a,#fff)}
+.sub{text-align:center;margin:0 0 14px;font-size:18px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-bottom:14px}
+.lv{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:999px}
+button{font:inherit;font-weight:700;border:0;cursor:pointer;color:inherit}
+.lv button{min-height:44px;padding:0 18px;border-radius:999px;background:transparent;font-size:17px}
+.lv button[aria-pressed=true]{background:var(--accent);color:#fff}
+.stat{background:var(--panel);border-radius:999px;padding:8px 16px;min-height:44px;display:flex;align-items:center;gap:6px}
+.stat b{font-size:20px}
+#again{min-height:44px;padding:0 20px;border-radius:999px;background:#ffd23f;color:#18324a;box-shadow:0 4px 0 #d9a80a}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+#board{display:grid;gap:clamp(6px,1.6vw,14px);grid-template-columns:repeat(var(--cols),minmax(0,1fr));margin:0 auto;max-width:calc(var(--cols)*130px)}
+.c{aspect-ratio:3/4;perspective:700px;padding:0;background:none;border-radius:16px}
+.in{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.c.up .in,.c.ok .in{transform:rotateY(180deg)}
+.f,.b{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;display:grid;place-items:center}
+.b{background:repeating-linear-gradient(45deg,var(--card) 0 14px,#ffc54d 14px 28px);box-shadow:0 5px 0 var(--cardb);border:4px solid #fff}
+.b::after{content:"?";font-size:clamp(28px,7vw,48px);font-weight:800;color:#fff;text-shadow:0 3px 0 var(--cardb)}
+.f{background:var(--face);transform:rotateY(180deg);box-shadow:0 5px 0 #d8cfb8;border:4px solid #fff;font-size:clamp(34px,9vw,68px);line-height:1}
+.f small{position:absolute;bottom:6%;font-size:clamp(11px,2.2vw,15px);color:#18324a;font-weight:700}
+.c.ok .f{border-color:#4ccf6a;box-shadow:0 5px 0 #2f9c4a}
+.c.ok .f span{animation:hop .6s}
+@keyframes hop{40%{transform:translateY(-14px) scale(1.15)}}
+.c.no .in{animation:shake .4s}
+@keyframes shake{25%{translate:-6px}75%{translate:6px}}
+#win{position:fixed;inset:0;display:none;place-items:center;background:#0008;z-index:5;padding:16px}
+#win.show{display:grid}
+.box{background:var(--face);color:#18324a;border-radius:28px;padding:28px 26px;text-align:center;max-width:380px;width:100%;box-shadow:0 10px 0 #0003}
+.box h2{font-size:40px;margin:0;line-height:1.05}
+.stars{font-size:52px;letter-spacing:6px;color:#ffb627;margin:8px 0}
+.stars .off{color:#ddd}
+.box button{margin-top:12px;min-height:52px;padding:0 28px;border-radius:999px;background:var(--accent);color:#fff;font-size:20px;box-shadow:0 5px 0 #c42c49}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:6}
+.snd{position:fixed;right:12px;bottom:12px;width:48px;height:48px;border-radius:50%;background:var(--panel);font-size:22px}
+@media(prefers-reduced-motion:reduce){.in,.cloud,.c.ok .f span,.c.no .in{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<div class="sun"></div>
+<div class="cloud" style="top:12%;width:120px;animation-delay:-10s"></div>
+<div class="cloud" style="top:26%;width:90px;animation-delay:-38s;animation-duration:80s"></div>
+<main>
+<h1>Намери двойките</h1>
+<p class="sub">Обърни две карти. Еднакви ли са животинчетата?</p>
+<div class="bar">
+  <div class="lv" role="group" aria-label="Ниво">
+    <button data-n="6" id="l1">Лесно</button>
+    <button data-n="8" id="l2">Средно</button>
+    <button data-n="12" id="l3">Трудно</button>
+  </div>
+  <div class="stat">Ходове: <b id="moves">0</b></div>
+  <div class="stat">Двойки: <b id="pairs">0/6</b></div>
+  <button id="again">Нова игра</button>
+</div>
+<div id="board"></div>
+</main>
+<div id="win" role="dialog" aria-modal="true" aria-labelledby="wt">
+  <div class="box">
+    <h2 id="wt">Браво!</h2>
+    <div class="stars" id="stars"></div>
+    <p id="wmsg"></p>
+    <button id="play">Играй пак</button>
+  </div>
+</div>
+<canvas id="cf"></canvas>
+<button class="snd" id="snd" aria-label="Звук">🔊</button>
+<script>
+{
+const ANIMALS=[["🐶","Куче"],["🐱","Коте"],["🐰","Зайче"],["🦊","Лисица"],["🐻","Мече"],["🐼","Панда"],["🐸","Жаба"],["🐵","Маймунка"],["🦁","Лъв"],["🐯","Тигър"],["🐮","Крава"],["🐷","Прасе"],["🐔","Кокошка"],["🐧","Пингвин"],["🦉","Бухал"],["🐢","Костенурка"],["🐘","Слон"],["🦒","Жираф"]];
+const $=id=>document.getElementById(id);
+const board=$("board");
+let S,lock=false,sound=true,ac;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function newGame(n){
+  n=n||S?.n||6;
+  const pick=shuffle(ANIMALS.map((_,i)=>i)).slice(0,n);
+  S={n,deck:shuffle([...pick,...pick]),ok:[],up:[],moves:0};
+  render();
+}
+function cols(){const t=S.n*2,w=innerWidth;if(t<=12)return w<520?3:4;if(t<=16)return 4;return w<520?4:6}
+function render(){
+  board.style.setProperty("--cols",cols());
+  board.innerHTML=S.deck.map((a,i)=>{
+    const [e,name]=ANIMALS[a],cls=S.ok.includes(a)?"ok":S.up.includes(i)?"up":"";
+    return `<button class="c ${cls}" data-i="${i}" aria-label="${cls?name:"Затворена карта"}"><div class="in"><div class="b"></div><div class="f"><span>${e}</span><small>${name}</small></div></div></button>`}).join("");
+  document.querySelectorAll(".lv button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.n===S.n));
+  stats();
+}
+function stats(){$("moves").textContent=S.moves;$("pairs").textContent=S.ok.length+"/"+S.n}
+
+function tone(f,d=.15,type="sine",when=0){
+  if(!sound)return;
+  try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;
+    o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}
+}
+function say(t){
+  if(!sound||!window.speechSynthesis)return;
+  try{const u=new SpeechSynthesisUtterance(t);u.lang="bg-BG";u.rate=.9;u.pitch=1.3;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+
+board.addEventListener("click",e=>{
+  const c=e.target.closest(".c");if(!c||lock)return;
+  const i=+c.dataset.i,a=S.deck[i];
+  if(S.ok.includes(a)||S.up.includes(i))return;
+  S.up.push(i);c.classList.add("up");c.setAttribute("aria-label",ANIMALS[a][1]);tone(520,.08,"triangle");
+  if(S.up.length<2)return snap();
+  S.moves++;stats();
+  const [x,y]=S.up;
+  if(S.deck[x]===S.deck[y]){
+    S.ok.push(a);S.up=[];
+    board.querySelectorAll(`[data-i="${x}"],[data-i="${y}"]`).forEach(el=>{el.classList.remove("up");el.classList.add("ok")});
+    tone(660,.12);tone(880,.12,"sine",.1);tone(1320,.2,"sine",.2);say(ANIMALS[a][1]);
+    stats();snap();
+    if(S.ok.length===S.n)setTimeout(win,700);
+  }else{
+    lock=true;tone(220,.18,"square");
+    setTimeout(()=>{
+      board.querySelectorAll(`[data-i="${x}"],[data-i="${y}"]`).forEach(el=>{el.classList.remove("up");el.classList.add("no");el.setAttribute("aria-label","Затворена карта");setTimeout(()=>el.classList.remove("no"),400)});
+      S.up=[];lock=false;snap();
+    },900);
+  }
+});
+
+function win(){
+  const r=S.moves/S.n,st=r<=1.6?3:r<=2.3?2:1;
+  $("stars").innerHTML=[1,2,3].map(k=>`<span class="${k<=st?"":"off"}">★</span>`).join("");
+  $("wmsg").textContent=`Намери всички ${S.n} двойки за ${S.moves} хода!`;
+  $("win").classList.add("show");$("play").focus();
+  [523,659,784,1047].forEach((f,k)=>tone(f,.25,"triangle",k*.13));
+  say("Браво!");confetti();
+}
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const cv=$("cf"),x=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;
+  const cs=["#ff4f6d","#ffb627","#4ccf6a","#7fd3ff","#b36bff"];
+  const p=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,v:2+Math.random()*4,s:6+Math.random()*8,r:Math.random()*6,c:cs[Math.random()*5|0]}));
+  let f=0;(function loop(){x.clearRect(0,0,cv.width,cv.height);
+    p.forEach(q=>{q.y+=q.v;q.x+=Math.sin((q.y+q.r*40)/40)*1.5;q.r+=.1;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillStyle=q.c;x.fillRect(-q.s/2,-q.s/4,q.s,q.s/2);x.restore()});
+    if(++f<260)requestAnimationFrame(loop);else x.clearRect(0,0,cv.width,cv.height)})();
+}
+
+document.querySelectorAll(".lv button").forEach(b=>b.onclick=()=>newGame(+b.dataset.n));
+$("again").onclick=()=>newGame();
+$("play").onclick=()=>{$("win").classList.remove("show");newGame()};
+$("snd").onclick=()=>{sound=!sound;$("snd").textContent=sound?"🔊":"🔇";$("snd").setAttribute("aria-pressed",!sound)};
+let rw;addEventListener("resize",()=>{clearTimeout(rw);rw=setTimeout(()=>board.style.setProperty("--cols",cols()),150)});
+
+function snap(){}
+const hot=window.claude?.hot;
+hot?.snapshot(()=>S&&{n:S.n,deck:S.deck,ok:S.ok,moves:S.moves,up:[]});
+function start(d){
+  if(d&&Array.isArray(d.deck)&&d.deck.length){S={n:d.n,deck:d.deck,ok:d.ok||[],up:[],moves:d.moves||0};render();if(S.ok.length===S.n)newGame()}
+  else newGame(6);
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
