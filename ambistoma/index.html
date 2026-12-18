@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Моята амбистома</title>
+<meta name="claude:search" content="Виртуален любимец в стил тамагочи: реалистична амбистома (аксолотъл) в аквариум, която живее в реално време. Детето я храни, сменя водата, следи температурата и светлината, чисти и я гледа как расте. Учи истински факти за грижата за аксолотли.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#071a24;--panel:#0d2a38;--panel2:#123747;--ink:#eaf6fa;--soft:#9cc0cc;--accent:#ff8fa3;--ok:#4fd18b;--warn:#ffc857;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#0f3443,var(--bg) 60%);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:640px;margin:0 auto;padding:12px 12px 40px}
+button,input{font:inherit;color:inherit}
+button{font-weight:800;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:2px 4px 10px}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:900}
+.meta{color:var(--soft);font-size:15px;text-align:end;line-height:1.3}
+.tank{position:relative;border-radius:18px;padding:10px 10px 14px;background:linear-gradient(#1b1d22,#0c0d10);box-shadow:0 14px 40px #000a,inset 0 1px 0 #ffffff14}
+.tank::after{content:"";position:absolute;left:6%;right:6%;bottom:4px;height:5px;border-radius:3px;background:#2a2d33}
+canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:8px;touch-action:manipulation;cursor:pointer}
+.toast{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:#071a24e6;border:1px solid #ffffff22;border-radius:14px;padding:8px 14px;font-weight:700;font-size:15px;max-width:88%;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
+.toast.on{opacity:1}
+.alerts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;min-height:30px}
+.alerts span{background:#ff6b6b26;color:#ffd0d0;border-radius:99px;padding:3px 12px;font-size:14px;font-weight:700}
+.alerts span.ok{background:#4fd18b26;color:#c9f5dc}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:10px 0 12px;background:var(--panel);border-radius:16px;padding:12px 14px}
+.stat label{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);font-weight:700}
+.stat label b{color:var(--ink)}
+.bar{height:10px;border-radius:99px;background:#ffffff14;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .6s,background .6s}
+.temp .bar{background:linear-gradient(90deg,#5fb3ff 0 26%,var(--ok) 26% 53%,var(--warn) 53% 73%,var(--bad) 73%);position:relative;overflow:visible}
+.temp .bar i{position:absolute;top:-3px;width:6px!important;height:16px;background:#fff;border-radius:3px;box-shadow:0 0 0 2px #071a24;transition:left .6s}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.act{background:var(--panel2);border-radius:14px;min-height:68px;padding:6px 4px;display:grid;place-items:center;gap:0;font-size:13px;line-height:1.15;text-align:center;box-shadow:0 3px 0 #0006}
+.act span{font-size:24px;line-height:1.1}
+.act[aria-pressed=true]{background:#2a6a7e;box-shadow:inset 0 0 0 2px #7fd9f0}
+.act:disabled{opacity:.45}
+.foods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.foods button{background:#3a2430;border-radius:14px;min-height:52px;font-size:14px;padding:4px;line-height:1.2}
+.foods button small{display:block;font-weight:600;opacity:.8;font-size:12px}
+.panel{background:var(--panel);border-radius:16px;padding:12px 14px;margin-top:12px}
+.panel h3{margin:0 0 6px;font-size:16px}
+.test{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px}
+.test b{text-align:end}
+.good{color:var(--ok)}.mid{color:var(--warn)}.poor{color:var(--bad)}
+.fact{display:flex;gap:10px;align-items:flex-start}
+.fact p{margin:0;flex:1}
+.fact button{background:var(--panel2);border-radius:99px;min-height:40px;padding:0 14px;font-size:14px}
+.start{background:var(--panel);border-radius:18px;padding:18px 14px;display:grid;place-items:center}
+.card{width:100%;max-width:440px;text-align:center}
+.card h2{margin:0;font-size:clamp(24px,6vw,32px);line-height:1.1}
+.card p{margin:6px 0 10px;color:var(--soft)}
+.morphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:8px 0}
+.morph{background:var(--panel2);border-radius:14px;padding:4px 4px 6px;font-size:13px;border:2px solid transparent}
+.morph canvas{aspect-ratio:7/4;border-radius:10px;background:#0c3140;cursor:pointer}
+.morph[aria-pressed=true]{border-color:var(--accent)}
+.name{width:100%;max-width:260px;min-height:46px;border-radius:12px;border:2px solid #ffffff22;background:#071a24;padding:0 14px;font-size:18px;text-align:center}
+.go{margin-top:12px;min-height:52px;padding:0 30px;border-radius:99px;background:var(--accent);color:#3a0d18;font-size:19px;box-shadow:0 4px 0 #b9506a}
+.small{background:none;color:var(--soft);text-decoration:underline;font-weight:700;min-height:44px;font-size:14px}
+.row2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.danger{background:#7a2b33;color:#fff;border-radius:99px;min-height:44px;padding:0 18px}
+footer{margin-top:14px;text-align:center}
+@media(max-width:420px){.acts{grid-template-columns:repeat(4,minmax(0,1fr))}.act{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="title">Моята амбистома</h1>
+    <div class="meta" id="meta"></div>
+  </header>
+
+<div id="startWrap">
+    <section class="start" id="start" hidden>
+      <div class="card">
+        <h2>Вземи си амбистома</h2>
+        <p>Избери цвят и име. Тя живее в реално време, затова идвай да я наглеждаш всеки ден.</p>
+        <div class="morphs" id="morphs"></div>
+        <input class="name" id="name" maxlength="14" placeholder="Име" value="Тико" aria-label="Име на амбистомата">
+        <br><button class="go" id="adopt">Пусни я в аквариума</button>
+      </div>
+    </section>
+</div>
+  <div id="game">
+  <div class="tank">
+    <canvas id="cv" width="400" height="300" aria-label="Аквариум с амбистома"></canvas>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <div class="alerts" id="alerts"></div>
+
+  <div class="stats">
+    <div class="stat"><label>Ситост <b id="vh"></b></label><div class="bar"><i id="bh"></i></div></div>
+    <div class="stat"><label>Чиста вода <b id="vc"></b></label><div class="bar"><i id="bc"></i></div></div>
+    <div class="stat temp"><label>Температура <b id="vt"></b></label><div class="bar"><i id="bt"></i></div></div>
+    <div class="stat"><label>Настроение <b id="vm"></b></label><div class="bar"><i id="bm"></i></div></div>
+  </div>
+
+  <div class="acts">
+    <button class="act" id="aFeed"><span>🪱</span>Нахрани</button>
+    <button class="act" id="aWater"><span>💧</span>Смени водата</button>
+    <button class="act" id="aFan"><span>🌀</span>Вентилатор</button>
+    <button class="act" id="aIce"><span>🧊</span>Ледено шише</button>
+    <button class="act" id="aLight"><span>💡</span>Лампа</button>
+    <button class="act" id="aClean"><span>🧽</span>Почисти</button>
+    <button class="act" id="aTest"><span>🧪</span>Тест на водата</button>
+    <button class="act" id="aSnd"><span>🔊</span>Звук</button>
+  </div>
+  <div class="foods" id="foods" hidden>
+    <button data-f="worm">Земен червей<small>най-полезен</small></button>
+    <button data-f="blood">Кървави червейчета<small>лакомство</small></button>
+    <button data-f="pellet">Гранули<small>за амбистоми</small></button>
+  </div>
+
+  <div class="panel" id="testp" hidden>
+    <h3>Тест на водата</h3>
+    <div class="test" id="testv"></div>
+  </div>
+
+  <div class="panel fact">
+    <p id="fact"></p>
+    <button id="nextFact">Още</button>
+  </div>
+
+  </div>
+  <footer>
+    <button class="small" id="restart">Започни отначало с нова амбистома</button>
+    <div class="row2" id="confirm" hidden>
+      <span style="align-self:center">Сигурен ли си? Сегашната амбистома ще изчезне.</span>
+      <button class="danger" id="yes">Да, започни отначало</button><button class="small" id="no">Не</button>
+    </div>
+  </footer>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$("cv"),g=cv.getContext("2d"),W=400,H=300,FLOOR=262,SURF=16;
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+const HOUR=3600e3,MIN=60e3;
+
+/* ---------- окраски (истински морфи) ---------- */
+const MORPHS={
+ leu:{name:"Розова",top:"#f2cfd3",belly:"#fdeef0",fin:"rgba(255,226,232,.5)",gill:"#e2475f",gill2:"#b8304a",eye:"#15151a",ring:"#3a2a30"},
+ wild:{name:"Дива",top:"#4f5d3e",belly:"#8a9670",fin:"rgba(110,125,90,.45)",gill:"#5c3a48",gill2:"#3f2633",eye:"#121212",ring:"#b8a24a",spots:"#262c1c",flecks:"#d6c56a"},
+ gold:{name:"Златиста",top:"#f0c55a",belly:"#fbe6a6",fin:"rgba(255,230,160,.5)",gill:"#f07f73",gill2:"#d65a55",eye:"#d94a64",ring:"#f3a0ae"},
+ mel:{name:"Черна",top:"#2a2c33",belly:"#43454e",fin:"rgba(70,72,82,.5)",gill:"#4a3656",gill2:"#33243d",eye:"#08080a",ring:"#1a1a1f"},
+ cop:{name:"Медна",top:"#c48a5e",belly:"#e8c3a2",fin:"rgba(225,180,145,.45)",gill:"#c9505e",gill2:"#9c3746",eye:"#7a2531",ring:"#c9707a",spots:"#8a5534"}
+};
+
+/* ---------- факти ---------- */
+const FACTS=[
+ "В природата амбистомата (аксолотъл) живее само в каналите на езерото Шочимилко край град Мексико.",
+ "Тя остава „вечно дете“: запазва хрилете и живее във водата цял живот. Това се нарича неотения.",
+ "Амбистомата може да регенерира крака, опашка, части от гръбначния мозък и дори от сърцето.",
+ "Перестите хриле отвън служат за дишане. Понякога изплува и гълта въздух от повърхността.",
+ "Обича студена вода: 14–18 °C. Над 22 °C се стресира и може да се разболее.",
+ "Ако хрилете са извити напред, амбистомата е стресирана. Пухкавите хриле значат, че е добре.",
+ "Няма клепачи и не обича силна светлина. Предпочита полумрак и скривалище.",
+ "Храни се, като засмуква храната рязко с уста. Зъбите ѝ са съвсем мънички.",
+ "Не трябва да се пипа с ръце: кожата ѝ е покрита с нежна защитна слуз.",
+ "Възрастната амбистома е дълга обикновено 15–25 см и може да живее 10–15 години.",
+ "В природата е критично застрашена заради замърсяването и чуждите риби в езерото.",
+ "На дъното трябва да има съвсем фин пясък или нищо, защото може да погълне камъчета.",
+ "Почукването по стъклото я плаши, а и не ѝ е нужно, за да те забележи.",
+ "Името „аксолотъл“ идва от езика науатъл на ацтеките.",
+ "Възрастните се хранят на 2–3 дни, а малките – всеки ден. Остатъците храна развалят водата.",
+ "Във водата от изпражненията се образува амоняк, който е отровен. Затова водата се сменя частично всяка седмица.",
+ "В тази игра амбистомата расте за около 2 седмици. В истинския живот това отнема около година."
+];
+
+/* ---------- запазване ---------- */
+const KEY="axo-v1";
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const save=()=>{if(!S)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let S=load();
+
+/* ---------- симулация ---------- */
+const isNight=ts=>{const h=new Date(ts).getHours();return h>=21||h<7};
+function roomTemp(ts){const d=new Date(ts),h=d.getHours()+d.getMinutes()/60;return 19+3*Math.sin((h-9)/24*2*Math.PI)}
+function moodTarget(ts){
+  let m=100;
+  if(S.hunger<40)m-=(40-S.hunger)*1.3;
+  if(S.clean<60)m-=(60-S.clean)*1.1;
+  if(S.temp>18)m-=(S.temp-18)*7;
+  if(S.temp<13)m-=(13-S.temp)*6;
+  if(S.light&&isNight(ts))m-=15;
+  m-=S.scare*12;
+  return clamp(m,0,100);
+}
+function step(h,ts){
+  const target=roomTemp(ts)-(S.fan?3:0)-(ts<S.iceUntil?2.5:0);
+  S.temp+=(target-S.temp)*(1-Math.exp(-h/1.5));
+  S.hunger=Math.max(0,S.hunger-4*h);
+  const rotten=S.food.filter(f=>ts-f.t>20*MIN).length;
+  S.clean=Math.max(0,S.clean-(1.2+2.5*S.poops.length+2*rotten)*h);
+  S.due=S.due.filter(d=>{if(d<=ts){S.poops.push({x:rnd(40,330),id:Math.random()});return false}return true});
+  S.scare*=Math.exp(-h/.08);
+  if(S.hunger>25&&S.clean>35&&S.mood>40)S.size=Math.min(1,S.size+.035/24*h);
+  S.mood+=(moodTarget(ts)-S.mood)*(1-Math.exp(-h/.25));
+}
+function catchUp(){
+  const now=Date.now(),start=S.last||now;let gone=now-start;
+  if(gone<2*MIN)return null;
+  const before={hunger:S.hunger,clean:S.clean,poops:S.poops.length};
+  let t=start;const end=Math.min(now,start+30*24*HOUR);
+  while(t<end){const dt=Math.min(10*MIN,end-t);t+=dt;step(dt/HOUR,t)}
+  S.food.forEach(f=>{f.y=FLOOR-3;f.vy=0});
+  S.last=now;
+  return{hours:gone/HOUR,before};
+}
+
+/* ---------- амбистома: поведение ---------- */
+const A={x:200,y:FLOOR-30,face:1,want:1,state:"rest",until:0,tx:200,ty:FLOOR-30,amp:.012,freq:1.6,walk:0,mouth:0,legs:0};
+const L=()=>175*S.size;
+const bottomY=()=>FLOOR-.17*L();
+function choose(now){
+  const fresh=S.food.find(f=>f.y>=FLOOR-4&&now-f.t<20*MIN);
+  if(fresh&&S.hunger<88&&A.state!=="eat"){A.state="eat";A.food=fresh;return}
+  const night=isNight(now),r=Math.random();
+  if((S.light&&night&&r<.5)||(S.mood<35&&r<.4)){A.state="hide";A.tx=356;A.ty=bottomY();return}
+  if(r<.42){A.state="rest";A.until=now+rnd(5000,14000);A.ty=bottomY()}
+  else if(r<.72){A.state="walk";A.tx=rnd(50,340);A.ty=bottomY()}
+  else if(r<.92){A.state="swim";A.tx=rnd(50,350);A.ty=rnd(80,FLOOR-60)}
+  else{A.state="air";A.tx=clamp(A.x+rnd(-60,60),60,340);A.ty=SURF+12}
+}
+function think(dt,now){
+  const l=L();
+  if(A.state!=="eat"&&A.state!=="flee"&&S.hunger<88&&S.food.some(f=>f.y>=FLOOR-4&&now-f.t<20*MIN)){choose(now);if(A.state==="eat")return}
+  if(A.state==="rest"){A.amp=lerp(A.amp,.012,.05);A.freq=1.4;A.legs=0;if(now>A.until)choose(now);A.ty=bottomY();A.y=lerp(A.y,A.ty,.05);return}
+  if(A.state==="eat"){
+    if(!S.food.includes(A.food)){choose(now);return}
+    A.tx=A.food.x+(A.x<A.food.x?-.3:.3)*l;A.ty=bottomY();
+    const fd=Math.sign(A.food.x-A.x)||1,mx=A.x+fd*.3*l;
+    if(Math.abs(mx-A.food.x)<12&&Math.abs(A.y-A.ty)<8){A.want=fd;if(Math.abs(A.face-fd)<.3)eat(A.food,now);return}
+  }
+  const dx=A.tx-A.x,dy=A.ty-A.y,d=Math.hypot(dx,dy);
+  const onBottom=Math.abs(A.y-bottomY())<4&&A.ty>=bottomY()-2;
+  const sp=(A.state==="swim"||A.state==="air"||A.state==="flee"?32:A.state==="eat"?26:16)*(.7+.3*S.size);
+  if(Math.abs(dx)>4&&!(A.state==="eat"&&Math.hypot(dx,dy)<.2*l))A.want=Math.sign(dx);
+  if(d<4){
+    if(A.state==="air"){bubbleBurst(A.x+A.face*.3*l,A.y-.05*l);sfx("gulp");A.state="swim";A.tx=A.x+rnd(-40,40);A.ty=bottomY();return}
+    if(A.state==="hide"){A.state="rest";A.until=now+rnd(8000,20000);return}
+    if(A.state==="eat"){A.want=Math.sign(A.food.x-A.x)||1;return}
+    choose(now);return;
+  }
+  const v=Math.min(d,sp*dt);A.x+=dx/d*v;A.y+=dy/d*v;
+  A.x=clamp(A.x,.35*l,W-.35*l);A.y=clamp(A.y,SURF+8,bottomY());
+  const swimming=!onBottom||A.state==="swim"||A.state==="air"||A.state==="flee";
+  A.amp=lerp(A.amp,swimming?.07:.02,.08);A.freq=swimming?7:4;A.legs=swimming?-1:1;
+  if(!swimming)A.walk+=dt*5;
+}
+function eat(f,now){
+  S.food=S.food.filter(x=>x!==f);A.mouth=1;sfx("pop");
+  const val={worm:35,blood:15,pellet:20}[f.type];
+  S.hunger=Math.min(100,S.hunger+val);S.fedAt=now;
+  if(S.due.length<4)S.due.push(now+rnd(2,6)*HOUR);
+  toast(`${S.name} засмука храната! 😋`);A.state="rest";A.until=now+rnd(4000,9000);
+}
+
+/* ---------- рисуване на амбистома ---------- */
+function prof(s,l){const k=[[.12,.095],[.3,.085],[.45,.096],[.65,.06],[.85,.03],[1,.004]];for(let i=1;i<k.length;i++)if(s<=k[i][0]){const a=k[i-1],b=k[i];return lerp(a[1],b[1],(s-a[0])/(b[0]-a[0]))*l}return .004*l}
+function drawAxo(c,o){
+  // o: {l,face,amp,freq,t,morph,legs,walk,curl,mouth,fuzz,seed}
+  const M=MORPHS[o.morph],l=o.l,t=o.t;
+  c.save();c.scale(o.face,1);
+  const N=22,sp=[];
+  for(let i=0;i<=N;i++){const s=.12+(1-.12)*i/N;sp.push({s,x:(.32-s)*l,y:o.amp*l*Math.pow(s,1.6)*Math.sin(t*o.freq-s*5)})}
+  const nrm=i=>{const a=sp[Math.max(0,i-1)],b=sp[Math.min(N,i+1)],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;return{x:-dy/d,y:dx/d}};
+  const at=s=>{const i=clamp(Math.round((s-.12)/(1-.12)*N),0,N);return{...sp[i],n:nrm(i),w:prof(sp[i].s,l)}};
+  const dark=(col,a)=>{c.globalAlpha=a;return col};
+  // крак
+  const leg=(s,front,near,phase)=>{
+    const p=at(s),bx=p.x,by=p.y+p.w*.55;
+    let ang;if(o.legs<0)ang=-1.25+(front?.15:0);else if(o.legs>0)ang=Math.sin(o.walk+phase)*.55+(front?.2:-.15);else ang=front?.35:-.25;
+    const len=.11*l,kx=bx+Math.sin(ang)*len*.55,ky=by+Math.cos(ang)*len*.55,fx=kx+Math.sin(ang*.6)*len*.5,fy=ky+Math.cos(ang*.6)*len*.5;
+    c.strokeStyle=near?M.top:M.top;c.globalAlpha=near?1:.55;c.lineCap="round";
+    c.lineWidth=.034*l;c.beginPath();c.moveTo(bx,by);c.lineTo(kx,ky);c.lineTo(fx,fy);c.stroke();
+    c.lineWidth=.012*l;for(let k=-1.5;k<=1.5;k++){c.beginPath();c.moveTo(fx,fy);c.lineTo(fx+(Math.sin(ang*.6)+k*.35)*.035*l,fy+.02*l+Math.abs(k)*.003*l);c.stroke()}
+    c.globalAlpha=1;
+  };
+  // хриле
+  const gills=(near)=>{
+    const hx=.2*l,hy=0,ox=near?0:.025*l,oy=near?0:-.012*l,cu=o.curl;
+    const base=[[hx-.06*l,hy-.07*l],[hx-.075*l,hy-.045*l],[hx-.085*l,hy-.015*l]];
+    const angs=[245,220,195].map(a=>(a+cu*55)*Math.PI/180),lens=[.15,.17,.14].map(v=>v*l*(1-cu*.25));
+    for(let i=0;i<3;i++){
+      const [bx0,by0]=base[i],bx=bx0+ox,by=by0+oy,a=angs[i],ln=lens[i];
+      const ex=bx+Math.cos(a)*ln,ey=by+Math.sin(a)*ln,cx=bx+Math.cos(a+.35)*ln*.55,cy=by+Math.sin(a+.35)*ln*.55;
+      c.globalAlpha=near?1:.6;
+      // перца
+      for(let k=.12;k<=1;k+=.07){
+        const u=k,px=(1-u)*(1-u)*bx+2*(1-u)*u*cx+u*u*ex,py=(1-u)*(1-u)*by+2*(1-u)*u*cy+u*u*ey;
+        const ta=Math.atan2(2*(1-u)*(cy-by)+2*u*(ey-cy),2*(1-u)*(cx-bx)+2*u*(ex-cx));
+        const fl=.04*l*(1-u*.45)*(1-cu*.4),wv=Math.sin(t*3+k*6+i)*.15;
+        c.strokeStyle=k%.14<.07?M.gill:M.gill2;c.lineWidth=.009*l;
+        for(const sd of[-1,1]){const fa=ta+sd*(1.35+wv);c.beginPath();c.moveTo(px,py);c.quadraticCurveTo(px+Math.cos(fa)*fl*.6,py+Math.sin(fa)*fl*.6,px+Math.cos(fa+sd*.3)*fl,py+Math.sin(fa+sd*.3)*fl);c.stroke()}
+        if(o.fuzz&&Math.random()<.35){c.fillStyle="#f4f4f4";c.beginPath();c.arc(px+rnd(-2,2),py+rnd(-2,2),.008*l,0,7);c.fill()}
+      }
+      c.strokeStyle=M.gill2;c.lineWidth=.02*l;c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(cx,cy,ex,ey);c.stroke();
+    }
+    c.globalAlpha=1;
+  };
+  gills(false);
+  leg(.3,true,false,Math.PI);leg(.56,false,false,0);
+  // перка
+  c.fillStyle=M.fin;c.beginPath();
+  for(let i=0;i<=N;i++){const p=at(sp[i].s),f=p.s<.3?0:.055*l*Math.pow(Math.sin(Math.PI*(p.s-.3)/.7*.5+Math.PI*.0),.8)*(p.s>.95?(1-p.s)/.05:1);c[i?"lineTo":"moveTo"](p.x+p.n.x*(p.w+f),p.y+p.n.y*(p.w+f))}
+  for(let i=N;i>=0;i--){const p=at(sp[i].s),f=p.s<.55?0:.04*l*Math.sin(Math.PI*(p.s-.55)/.45*.5)*(p.s>.95?(1-p.s)/.05:1);c.lineTo(p.x-p.n.x*(p.w+f),p.y-p.n.y*(p.w+f))}
+  c.closePath();c.fill();
+  c.strokeStyle="rgba(255,255,255,.12)";c.lineWidth=.5;c.stroke();
+  // тяло
+  const gr=c.createLinearGradient(0,-.11*l,0,.11*l);gr.addColorStop(0,M.top);gr.addColorStop(.55,M.top);gr.addColorStop(1,M.belly);
+  c.fillStyle=gr;c.beginPath();
+  for(let i=0;i<=N;i++){const p=at(sp[i].s);c[i?"lineTo":"moveTo"](p.x+p.n.x*p.w,p.y+p.n.y*p.w)}
+  for(let i=N;i>=0;i--){const p=at(sp[i].s);c.lineTo(p.x-p.n.x*p.w,p.y-p.n.y*p.w)}
+  c.closePath();c.fill();
+  // глава
+  c.beginPath();c.ellipse(.2*l,0,.135*l,.105*l,0,0,7);c.fill();
+  c.beginPath();c.ellipse(.27*l,.015*l,.07*l,.08*l,0,0,7);c.fill();
+  // петна
+  if(M.spots){let r=o.seed;const R=()=>(r=(r*9301+49297)%233280)/233280;
+    for(let k=0;k<40;k++){const s=.08+R()*.85,side=R()*2-1;
+      if(s<.14){c.fillStyle=M.spots;c.globalAlpha=.6;c.beginPath();c.arc(.2*l+(R()-.3)*.18*l,(R()-.6)*.14*l,(.006+R()*.01)*l,0,7);c.fill();continue}
+      const p=at(s);c.fillStyle=R()<.15&&M.flecks?M.flecks:M.spots;c.globalAlpha=.55;c.beginPath();c.arc(p.x+p.n.x*p.w*side*.85,p.y+p.n.y*p.w*side*.85,(.006+R()*.01)*l,0,7);c.fill()}
+    c.globalAlpha=1}
+  // отблясък
+  c.fillStyle="rgba(255,255,255,.18)";c.beginPath();c.ellipse(.2*l,-.06*l,.08*l,.02*l,-.1,0,7);c.fill();
+  leg(.3,true,true,0);leg(.56,false,true,Math.PI);
+  gills(true);
+  // око
+  c.fillStyle=M.ring;c.beginPath();c.arc(.27*l,-.035*l,.021*l,0,7);c.fill();
+  c.fillStyle=M.eye;c.beginPath();c.arc(.272*l,-.035*l,.016*l,0,7);c.fill();
+  c.fillStyle="rgba(255,255,255,.85)";c.beginPath();c.arc(.277*l,-.041*l,.005*l,0,7);c.fill();
+  // уста
+  c.strokeStyle="rgba(60,20,30,.55)";c.lineWidth=.008*l;c.beginPath();c.moveTo(.335*l,.03*l);c.quadraticCurveTo(.29*l,.065*l,.2*l,.05*l);c.stroke();
+  if(o.mouth>0){c.fillStyle="rgba(50,15,25,.8)";c.beginPath();c.ellipse(.335*l,.035*l,.018*l*o.mouth,.02*l*o.mouth,0,0,7);c.fill()}
+  c.restore();
+}
+
+/* ---------- аквариум ---------- */
+let DPR=1,bgCanvas=null;
+function fit(){DPR=Math.min(2.5,window.devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;buildBg()}
+let plants=[],stones=[],bubbles=[],motes=[];
+function buildBg(){
+  const c=document.createElement("canvas");c.width=W*DPR;c.height=H*DPR;const b=c.getContext("2d");b.scale(DPR,DPR);
+  let gr=b.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#1f6f86");gr.addColorStop(.6,"#135468");gr.addColorStop(1,"#0c3a4a");
+  b.fillStyle=gr;b.fillRect(0,0,W,H);
+  // задна стена: камъни
+  for(let i=0;i<26;i++){b.fillStyle=`rgba(8,40,52,${rnd(.06,.16)})`;b.beginPath();b.ellipse(rnd(0,W),rnd(120,FLOOR),rnd(20,60),rnd(12,30),0,0,7);b.fill()}
+  // пясък
+  gr=b.createLinearGradient(0,FLOOR-10,0,H);gr.addColorStop(0,"#d9c49a");gr.addColorStop(1,"#a48c62");
+  b.fillStyle=gr;b.beginPath();b.moveTo(0,FLOOR+2);for(let x=0;x<=W;x+=20)b.lineTo(x,FLOOR+Math.sin(x/37)*3);b.lineTo(W,H);b.lineTo(0,H);b.closePath();b.fill();
+  for(let i=0;i<900;i++){b.fillStyle=`rgba(${Math.random()<.5?"255,240,210":"110,90,60"},${rnd(.15,.4)})`;b.fillRect(rnd(0,W),rnd(FLOOR,H),.8,.8)}
+  bgCanvas=c;
+  stones=[{x:120,w:34,h:16,c:"#6e7468"},{x:255,w:26,h:13,c:"#7d756a"},{x:285,w:18,h:10,c:"#5f645b"}];
+  plants=[];for(let i=0;i<5;i++)plants.push({x:18+i*20+rnd(-6,6),h:rnd(70,140),leaves:Math.round(rnd(5,8)),ph:rnd(0,6),c:i%2?"#2e8b4a":"#3aa35a"});
+  plants.push({x:300,h:60,leaves:5,ph:2,c:"#2e8b4a"});
+  motes=Array.from({length:40},()=>({x:rnd(0,W),y:rnd(SURF,FLOOR),v:rnd(1,4)}));
+}
+function drawPlant(p,t){
+  g.lineCap="round";
+  for(let i=0;i<p.leaves;i++){
+    const k=i/p.leaves,sw=Math.sin(t*.8+p.ph+k*2)*6*k,bx=p.x+sw*.3,by=FLOOR+2,tx=p.x+sw+(i%2?-1:1)*k*14,ty=FLOOR-p.h*(.35+k*.65);
+    g.strokeStyle="#1d5e33";g.lineWidth=2;g.beginPath();g.moveTo(bx,by);g.quadraticCurveTo(bx,(by+ty)/2,tx,ty);g.stroke();
+    g.fillStyle=p.c;g.save();g.translate(tx,ty);g.rotate((i%2?-1:1)*.5+sw*.03);
+    g.beginPath();g.ellipse(0,0,6,16,0,0,7);g.fill();g.strokeStyle="rgba(255,255,255,.15)";g.lineWidth=.8;g.beginPath();g.moveTo(0,-14);g.lineTo(0,14);g.stroke();g.restore();
+  }
+}
+function drawCaveBack(){g.fillStyle="#061d26";g.beginPath();g.ellipse(356,FLOOR-2,34,26,0,Math.PI,0);g.fill()}
+function drawCaveFront(){
+  g.fillStyle="#4b4f4a";g.beginPath();
+  g.moveTo(312,FLOOR+4);g.quadraticCurveTo(310,FLOOR-48,350,FLOOR-56);g.quadraticCurveTo(395,FLOOR-58,400,FLOOR-30);g.lineTo(400,FLOOR+4);
+  g.lineTo(392,FLOOR+4);g.quadraticCurveTo(388,FLOOR-30,356,FLOOR-30);g.quadraticCurveTo(326,FLOOR-30,324,FLOOR+4);g.closePath();g.fill();
+  g.fillStyle="rgba(255,255,255,.08)";g.beginPath();g.ellipse(345,FLOOR-48,22,6,-.15,0,7);g.fill();
+}
+function drawFilter(t){
+  g.fillStyle="#20262b";g.fillRect(26,SURF-14,30,92);g.fillStyle="#2c343a";for(let y=SURF;y<SURF+70;y+=7)g.fillRect(29,y,24,3);
+  if(Math.random()<.5)bubbles.push({x:41+rnd(-3,3),y:SURF+76,r:rnd(1,2.6),v:rnd(30,55)});
+}
+function bubbleBurst(x,y){for(let i=0;i<6;i++)bubbles.push({x:x+rnd(-4,4),y:y-i*3,r:rnd(1.5,3.5),v:rnd(25,45)})}
+function drawFood(f,now){
+  const rot=now-f.t>20*MIN;
+  if(f.type==="worm"){g.strokeStyle=rot?"#7a6a6a":"#c45b6a";g.lineWidth=4;g.lineCap="round";g.beginPath();for(let i=0;i<=8;i++){const x=f.x-12+i*3,y=f.y+Math.sin(now/200+i)*(rot?0:2);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+  else if(f.type==="blood"){g.strokeStyle=rot?"#6e5a5a":"#a5182a";g.lineWidth=1.6;for(let k=0;k<3;k++){g.beginPath();for(let i=0;i<=5;i++){const x=f.x-6+i*2.4+k*3,y=f.y-k*2+Math.sin(now/150+i+k)*(rot?0:1.4);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}}
+  else{g.fillStyle=rot?"#5b5046":"#7a4f2a";for(let k=0;k<3;k++){g.beginPath();g.arc(f.x-4+k*4,f.y-(k%2)*2,2.4,0,7);g.fill()}}
+  if(rot){g.fillStyle="rgba(240,240,240,.35)";g.beginPath();g.arc(f.x,f.y-3,3,0,7);g.fill()}
+}
+function drawPoop(p){g.fillStyle="#4a3a28";g.beginPath();g.ellipse(p.x,FLOOR-1,6,3,0,0,7);g.fill();g.fillStyle="#5e4a33";g.beginPath();g.ellipse(p.x-2,FLOOR-3,3,2,0,0,7);g.fill()}
+
+let tPrev=performance.now(),clock=0;
+function frame(now){
+  const dt=Math.min(.05,(now-tPrev)/1000);tPrev=now;clock+=dt;
+  const wall=Date.now();
+  g.setTransform(DPR,0,0,DPR,0,0);
+  g.drawImage(bgCanvas,0,0,W,H);
+  // каустики (светлина през водата)
+  g.save();g.globalCompositeOperation="lighter";
+  for(let i=0;i<7;i++){const x=(i*67+clock*(8+i*2))%(W+80)-40,y=40+((i*53)%140),r=50+(i%3)*20;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,"rgba(140,220,230,.10)");gr.addColorStop(1,"rgba(140,220,230,0)");g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
+  g.restore();
+  if(S){
+    for(const st of stones){g.fillStyle=st.c;g.beginPath();g.ellipse(st.x,FLOOR,st.w,st.h,0,Math.PI,0);g.fill();g.fillStyle="rgba(255,255,255,.1)";g.beginPath();g.ellipse(st.x-st.w*.3,FLOOR-st.h*.6,st.w*.4,st.h*.2,0,0,7);g.fill()}
+    plants.forEach(p=>drawPlant(p,clock));
+    drawCaveBack();
+    S.poops.forEach(drawPoop);
+    S.food.forEach(f=>{if(f.y<FLOOR-3){f.vy=Math.min(40,(f.vy||0)+30*dt);f.y=Math.min(FLOOR-3,f.y+f.vy*dt);f.x+=Math.sin(clock*2+f.t)*.1}drawFood(f,wall)});
+    think(dt,wall);
+    A.face=lerp(A.face,A.want,Math.min(1,dt*5));if(Math.abs(A.face)<.08)A.face=.08*Math.sign(A.face||1);
+    A.mouth=Math.max(0,A.mouth-dt*2.5);
+    const curl=Math.max(clamp((S.temp-20)/3,0,1),clamp((45-S.mood)/40,0,1));
+    g.save();g.translate(A.x,A.y);
+    // сянка на дъното
+    g.fillStyle=`rgba(0,0,0,${.25*clamp(1-(bottomY()-A.y)/150,.2,1)})`;g.beginPath();g.ellipse(-A.face*.15*L(),FLOOR-A.y+1,.35*L(),.04*L(),0,0,7);g.fill();
+    drawAxo(g,{l:L(),face:A.face,amp:A.amp,freq:A.freq,t:clock,morph:S.morph,legs:A.legs,walk:A.walk,curl,mouth:A.mouth,fuzz:S.clean<25,seed:S.seed});
+    g.restore();
+    drawCaveFront();
+  }
+  drawFilter(clock);
+  // мехурчета и частици
+  g.fillStyle="rgba(255,255,255,.25)";motes.forEach(m=>{m.y-=m.v*dt*.3;m.x+=Math.sin(clock+m.v)*.05;if(m.y<SURF)m.y=FLOOR;g.fillRect(m.x,m.y,1,1)});
+  bubbles=bubbles.filter(b=>{b.y-=b.v*dt;b.x+=Math.sin(clock*6+b.r)*.3;g.strokeStyle="rgba(220,245,255,.7)";g.lineWidth=.8;g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.stroke();return b.y>SURF});
+  // повърхност на водата
+  g.fillStyle="rgba(10,30,40,.9)";g.fillRect(0,0,W,SURF-4);
+  g.strokeStyle="rgba(200,240,250,.55)";g.lineWidth=1.5;g.beginPath();for(let x=0;x<=W;x+=8)g.lineTo(x,SURF-3+Math.sin(x/18+clock*2)*1.2);g.stroke();
+  g.fillStyle="rgba(200,240,250,.06)";g.fillRect(0,SURF-3,W,10);
+  // светлина
+  const night=isNight(wall);
+  let dark=0;if(!S?.light)dark=night?.55:.15;
+  if(S?.light){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"rgba(255,250,220,.18)");gr.addColorStop(1,"rgba(255,250,220,0)");g.fillStyle=gr;g.fillRect(0,0,W,H)}
+  if(dark){g.fillStyle=`rgba(2,8,20,${dark})`;g.fillRect(0,0,W,H)}
+  // мътна вода
+  if(S&&S.clean<60){g.fillStyle=`rgba(90,110,60,${(60-S.clean)/60*.35})`;g.fillRect(0,SURF,W,H)}
+  // стъкло
+  g.fillStyle="rgba(255,255,255,.05)";g.beginPath();g.moveTo(0,0);g.lineTo(90,0);g.lineTo(30,H);g.lineTo(0,H);g.fill();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- интерфейс ---------- */
+const bar=(id,v,col)=>{$(id).style.width=v+"%";if(col)$(id).style.background=col};
+const lvl=v=>v>60?"var(--ok)":v>30?"var(--warn)":"var(--bad)";
+function ageText(){const d=Math.floor((Date.now()-S.born)/(24*HOUR));return d<1?"от днес":d===1?"1 ден":d+" дни"}
+const stage=()=>S.size<.65?"бебе":S.size<.85?"младеж":"възрастна";
+function ui(){
+  if(!S)return;
+  $("title").textContent=S.name;
+  $("meta").innerHTML=`${MORPHS[S.morph].name} амбистома · ${stage()}<br>Възраст: ${ageText()} · ${(8+(S.size-.55)/.45*14).toFixed(1)} см`;
+  $("vh").textContent=Math.round(S.hunger)+"%";bar("bh",S.hunger,lvl(S.hunger));
+  $("vc").textContent=Math.round(S.clean)+"%";bar("bc",S.clean,lvl(S.clean));
+  $("vt").textContent=S.temp.toFixed(1)+" °C";$("bt").style.left=`calc(${clamp((S.temp-8)/(28-8)*100,0,100)}% - 3px)`;
+  $("vm").textContent=S.mood>75?"щастлива":S.mood>50?"добре":S.mood>30?"неспокойна":"стресирана";bar("bm",S.mood,lvl(S.mood));
+  $("aFan").setAttribute("aria-pressed",S.fan);$("aLight").setAttribute("aria-pressed",S.light);
+  const al=[],now=Date.now();
+  if(S.hunger<25)al.push(`${S.name} е много гладна`);else if(S.hunger<45)al.push(`${S.name} иска да яде`);
+  if(S.clean<25)al.push("Водата е мръсна, по хрилете има гъбички! Смени водата");else if(S.clean<50)al.push("Водата се замърсява");
+  if(S.temp>22)al.push("Твърде топло! Пусни вентилатора или сложи ледено шише");else if(S.temp>18.5)al.push("Водата е малко топла");
+  if(S.temp<12)al.push("Водата е твърде студена");
+  if(S.poops.length)al.push(`Има ${S.poops.length} ${S.poops.length===1?"акичка":"акички"} на дъното`);
+  if(S.food.some(f=>now-f.t>20*MIN))al.push("Има развалена храна");
+  if(S.light&&isNight(now))al.push("Нощ е, изгаси лампата");
+  $("alerts").innerHTML=al.length?al.map(a=>`<span>${a}</span>`).join(""):`<span class="ok">Всичко е наред. ${S.name} е доволна.</span>`;
+  if(!$("testp").hidden)testUI();
+}
+function testUI(){
+  const am=(100-S.clean)/50,ni=Math.max(0,(60-S.clean)/60);
+  const c=(v,a,b)=>v<=a?"good":v<=b?"mid":"poor";
+  $("testv").innerHTML=`<span>Температура (идеално 14–18 °C)</span><b class="${S.temp>=14&&S.temp<=18?"good":S.temp<=21&&S.temp>=12?"mid":"poor"}">${S.temp.toFixed(1)} °C</b>
+  <span>Амоняк (трябва 0)</span><b class="${c(am,.25,.75)}">${am.toFixed(2)} ppm</b>
+  <span>Нитрити (трябва 0)</span><b class="${c(ni,.1,.4)}">${ni.toFixed(2)} ppm</b>
+  <span>pH (идеално 7–8)</span><b class="good">7.4</b>`;
+}
+let tt;function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2600)}
+
+/* ---------- звуци ---------- */
+let sound=true,ac;
+function sfx(k){if(!sound)return;try{ac=ac||new AudioContext();const t=ac.currentTime,o=ac.createOscillator(),gn=ac.createGain();
+  const P={pop:[600,180,.12,.12],gulp:[300,900,.15,.08],drop:[900,300,.18,.08],water:[200,120,.6,.05]}[k];
+  o.type="sine";o.frequency.setValueAtTime(P[0],t);o.frequency.exponentialRampToValueAtTime(P[1],t+P[2]);gn.gain.setValueAtTime(P[3],t);gn.gain.exponentialRampToValueAtTime(.001,t+P[2]);o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+P[2])}catch(e){}}
+
+/* ---------- действия ---------- */
+let feeding=null,lastWater=0;
+$("aFeed").onclick=()=>{$("foods").hidden=!$("foods").hidden;feeding=null};
+$("foods").onclick=e=>{const b=e.target.closest("button");if(!b)return;feeding=b.dataset.f;$("foods").hidden=true;toast("Докосни водата, за да пуснеш храната")};
+$("aWater").onclick=()=>{
+  const now=Date.now();if(now-lastWater<45e3){toast("Изчакай малко. Честите смени на водата също стресират.");return}
+  lastWater=now;S.clean=Math.min(100,S.clean+30);S.poops=[];S.food=S.food.filter(f=>now-f.t<20*MIN);S.temp=lerp(S.temp,16.5,.15);
+  sfx("water");bubbleBurst(200,SURF+20);toast("Смени 25% от водата и изсмука мръсотията 💧");ui();save();
+};
+$("aFan").onclick=()=>{S.fan=!S.fan;toast(S.fan?"Вентилаторът охлажда водата с около 3 °C":"Вентилаторът е спрян");ui();save()};
+$("aIce").onclick=()=>{S.iceUntil=Date.now()+2*HOUR;S.temp-=.8;toast("Шише с лед в аквариума: охлажда за около 2 часа 🧊");ui();save()};
+$("aLight").onclick=()=>{S.light=!S.light;toast(S.light?"Лампата свети. Амбистомите обичат полумрак, не я дръж дълго.":"Лампата е изгасена");ui();save()};
+$("aClean").onclick=()=>toast("Докосни акичките или развалената храна, за да ги изсмучеш с пипетата");
+$("aTest").onclick=()=>{$("testp").hidden=!$("testp").hidden;testUI()};
+$("aSnd").onclick=()=>{sound=!sound;$("aSnd").firstElementChild.textContent=sound?"🔊":"🔇"};
+let fi=Math.random()*FACTS.length|0;
+const showFact=()=>{$("fact").textContent="Знаеш ли? "+FACTS[fi%FACTS.length];fi++};
+$("nextFact").onclick=showFact;
+
+cv.addEventListener("pointerdown",e=>{
+  if(!S||!$("start").hidden)return;
+  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height,now=Date.now();
+  if(feeding){
+    if(y<SURF||y>FLOOR){toast("Пусни храната във водата");return}
+    S.food.push({x:clamp(x,20,380),y:Math.max(SURF+4,y),type:feeding,t:now,vy:0});feeding=null;sfx("drop");
+    if(S.hunger>85)setTimeout(()=>toast(`${S.name} не е гладна. Остатъците развалят водата!`),2500);
+    save();return;
+  }
+  // пипета: акички и развалена храна
+  const p=S.poops.find(p=>Math.abs(p.x-x)<14&&Math.abs(FLOOR-y)<16);
+  if(p){S.poops=S.poops.filter(q=>q!==p);S.clean=Math.min(100,S.clean+4);sfx("pop");toast("Изсмукано с пипетата ✨");ui();save();return}
+  const f=S.food.find(f=>now-f.t>20*MIN&&Math.abs(f.x-x)<16&&Math.abs(f.y-y)<16);
+  if(f){S.food=S.food.filter(q=>q!==f);S.clean=Math.min(100,S.clean+3);sfx("pop");toast("Развалената храна е махната");ui();save();return}
+  // почукване по амбистомата
+  const l=L();
+  if(Math.abs(x-A.x)<.4*l&&Math.abs(y-A.y)<.15*l+10){
+    S.scare=Math.min(3,S.scare+1);A.state="flee";A.tx=A.x<200?rnd(260,340):rnd(60,140);A.ty=bottomY()-rnd(0,60);
+    toast(`Шшш! Чукането по стъклото плаши ${S.name}.`);ui();
+  }
+});
+
+/* ---------- старт ---------- */
+let pick="leu";
+function startScreen(){
+  $("start").hidden=false;$("game").hidden=true;$("restart").hidden=true;
+  $("morphs").innerHTML=Object.entries(MORPHS).map(([k,m])=>`<button class="morph" data-m="${k}" aria-pressed="${k===pick}"><canvas width="280" height="160"></canvas>${m.name}</button>`).join("");
+  $("morphs").querySelectorAll(".morph").forEach(b=>{const c=b.querySelector("canvas").getContext("2d");c.scale(2,2);c.translate(78,42);drawAxo(c,{l:110,face:1,amp:.02,freq:1,t:0,morph:b.dataset.m,legs:0,walk:0,curl:0,mouth:0,fuzz:false,seed:7})});
+}
+$("morphs").onclick=e=>{const b=e.target.closest(".morph");if(b){pick=b.dataset.m;$("morphs").querySelectorAll(".morph").forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===pick))}};
+$("adopt").onclick=()=>{
+  const now=Date.now();
+  S={name:($("name").value.trim()||"Тико").slice(0,14),morph:pick,born:now,last:now,hunger:70,clean:95,temp:roomTemp(now),mood:80,fan:false,light:false,iceUntil:0,size:.55,poops:[],food:[],due:[],scare:0,seed:Math.random()*1e5|0,fedAt:0};
+  $("start").hidden=true;$("game").hidden=false;$("restart").hidden=false;A.x=200;A.y=bottomY();A.state="rest";A.until=now+4000;save();ui();
+  toast(`Добре дошла у дома, ${S.name}! 🏠`);
+};
+$("restart").onclick=()=>{$("confirm").hidden=false;$("restart").hidden=true};
+$("no").onclick=()=>{$("confirm").hidden=true;$("restart").hidden=false};
+$("yes").onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}S=null;$("confirm").hidden=true;$("title").textContent="Моята амбистома";$("meta").textContent="";$("alerts").innerHTML="";startScreen()};
+
+fit();addEventListener("resize",()=>{if(Math.min(2.5,window.devicePixelRatio||1)!==DPR)fit()});
+showFact();
+if(S){
+  const back=catchUp();
+  A.x=rnd(80,300);A.y=bottomY();A.until=Date.now()+3000;
+  ui();save();
+  if(back){
+    const h=back.hours,ht=h<1?Math.round(h*60)+" мин":h<48?Math.round(h)+" ч":Math.round(h/24)+" дни";
+    const notes=[];if(S.hunger<40)notes.push("е гладна");if(S.poops.length>back.before.poops)notes.push("има нови акички");if(S.clean<50)notes.push("водата трябва да се смени");
+    toast(`Здравей отново! Мина ${ht}.`+(notes.length?` ${S.name}: ${notes.join(", ")}.`:` ${S.name} е добре.`));
+  }
+}else startScreen();
+setInterval(()=>{if(!S||document.hidden)return;const now=Date.now(),dt=now-(S.last||now);if(dt>2*MIN)catchUp();else{step(dt/HOUR,now);S.last=now}ui()},1000);
+setInterval(save,5000);
+addEventListener("visibilitychange",()=>{if(document.hidden)save();else if(S){const b=catchUp();if(b)ui()}});
+addEventListener("pagehide",save);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
