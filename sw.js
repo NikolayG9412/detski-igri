@@ -1,7 +1,7 @@
 // Пази копие на игрите, за да работят и без интернет.
 // Винаги първо пробва мрежата, за да има най-новата версия.
-const CACHE = "detski-igri-v4";
-const FILES = ["./", "./index.html", "./nameri-dvoikite/", "./angliyski/", "./futbol/", "./ambistoma/", "./pop-zvezda/", "./risuvai/", "./lib/three.min.js", "./lib/qrcode.js", "./icons/icon-192.png", "./icons/icon-512.png"];
+const CACHE = "detski-igri-v5";
+const FILES = ["./", "./index.html", "./nameri-dvoikite/", "./angliyski/", "./futbol/", "./ambistoma/", "./pop-zvezda/", "./risuvai/", "./veriga/", "./lib/three.min.js", "./lib/qrcode.js", "./lib/dumi-bg.txt", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
