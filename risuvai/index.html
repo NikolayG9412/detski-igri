@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<meta name="theme-color" content="#2236a6">
+<title>Рисувай и познай</title>
+<meta name="claude:search" content="Семейна игра за рисуване и познаване, в която всеки играе от своя телефон. Един създава стая с код, другите влизат с кода или QR, редуват се да рисуват тайна дума с пръст, а останалите виждат рисунката на живо и пишат догадки за точки. Прилича на Пикшънари.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2236a6;--bg2:#2b44c4;--card:#1b2c8c;--deep:#0b0f2a;--paper:#fffdf7;--ink:#fff;--soft:#c9d2ff;--y:#ffd23f;--c:#ff6b4a;--g:#3ddc84}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;font-weight:800}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+[hidden]{display:none!important}
+main{max-width:560px;margin:0 auto;padding:10px 14px 30px}
+.bar0{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px}
+.bar0 a{color:var(--soft);font-weight:700;text-decoration:none;font-size:14px}
+.net{font-size:13px;font-weight:800;border-radius:99px;padding:4px 10px;background:#ffffff14;color:var(--soft)}
+.net.on{color:var(--g)}.net.off{background:#ff6b4a33;color:#ffd0c4}
+h1{font:800 clamp(38px,10vw,54px)/1.02 Rubik,sans-serif;margin:8px 0 4px}
+h1 span{color:var(--y)}
+h2{font:800 26px/1.1 Rubik,sans-serif;margin:4px 0 8px}
+.lead{color:var(--soft);margin:0 0 14px}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-top:12px}
+.field{display:grid;gap:5px;font-size:14px;color:var(--soft);font-weight:700}
+.field input,.field select{min-height:50px;border-radius:14px;border:2px solid #ffffff2a;background:var(--deep);padding:0 14px;font-size:18px;color:#fff;font-weight:700}
+.colors{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.colors button{width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 3px #ffffff30}
+.colors button[aria-pressed=true]{box-shadow:0 0 0 3px var(--y)}
+.big{display:block;width:100%;min-height:58px;border-radius:99px;background:var(--y);color:#1a1d4a;font-size:20px;box-shadow:0 5px 0 #c99a00;margin-top:12px}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #c99a00}
+.big.alt{background:#ffffff1c;color:#fff;box-shadow:0 5px 0 #0004}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+.code{font:800 64px/1 Rubik,sans-serif;letter-spacing:.14em;color:var(--y);text-align:center}
+.qr{background:#fff;border-radius:16px;padding:8px;width:170px;margin:10px auto 0}
+.qr svg{display:block;width:100%;height:auto}
+.small{font-size:14px;color:var(--soft);text-align:center;margin:8px 0 0}
+.link{background:none;color:var(--soft);text-decoration:underline;min-height:44px;font-weight:700;font-size:15px}
+.plist{display:grid;gap:8px}
+.pl{display:flex;align-items:center;gap:10px;background:#ffffff10;border-radius:14px;padding:8px 12px;font-weight:800}
+.pl.off{opacity:.45}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 16px Rubik,sans-serif;color:#10154a;flex:none}
+.pl .r{margin-inline-start:auto;font:800 18px Rubik,sans-serif;color:var(--y);text-align:end}
+.pl .r small{display:block;font:700 13px Nunito,sans-serif;color:var(--g)}
+.err{background:#ff6b4a33;color:#ffe0d8;border-radius:14px;padding:10px 14px;margin-top:10px;font-weight:700}
+/* игра */
+.top{display:flex;align-items:center;gap:10px;margin-top:4px}
+.top .w{flex:1;font:800 24px/1.15 Rubik,sans-serif;letter-spacing:.04em;overflow-wrap:anywhere}
+.top .w small{display:block;font:700 13px Nunito,sans-serif;letter-spacing:0;color:var(--soft)}
+.timer{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:800 20px Rubik,sans-serif;background:conic-gradient(var(--y) var(--p,100%),#ffffff1c 0);position:relative;flex:none}
+.timer::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--bg)}
+.timer b{position:relative}
+.timer.low{background:conic-gradient(var(--c) var(--p,100%),#ffffff1c 0)}
+.board{display:block;width:min(100%,58dvh);margin:10px auto 0;aspect-ratio:1;background:var(--paper);border-radius:18px;touch-action:none}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:10px}
+.sw{width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 3px #ffffff40}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--y)}
+.tb{min-height:42px;min-width:42px;border-radius:12px;background:#ffffff18;padding:0 10px;font-size:14px}
+.tb[aria-pressed=true]{background:var(--y);color:#1a1d4a}
+.guess{display:flex;gap:8px;margin-top:10px}
+.guess input{flex:1;min-height:52px;border-radius:14px;border:2px solid #ffffff2a;background:var(--deep);padding:0 14px;font-size:18px;color:#fff}
+.guess button{min-height:52px;border-radius:14px;background:var(--c);padding:0 18px;font-size:17px}
+.feed{display:grid;gap:4px;max-height:150px;overflow:auto;margin-top:10px;font-size:15px}
+.msg{background:#ffffff10;border-radius:10px;padding:4px 10px;overflow-wrap:anywhere}
+.msg b{color:var(--y)}
+.msg.ok{background:#3ddc8433;color:#c9ffe0}
+.msg.sys{background:none;color:var(--soft);font-size:14px;padding:0 4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{display:flex;align-items:center;gap:6px;background:#ffffff12;border-radius:99px;padding:3px 10px 3px 3px;font-weight:800;font-size:14px}
+.chip .av{width:26px;height:26px;font-size:13px}
+.chip.ok{background:#3ddc8433}
+.chip.off{opacity:.4}
+.words{display:grid;gap:10px;margin-top:12px}
+.word{min-height:66px;border-radius:18px;background:var(--paper);color:#1a1d4a;font:800 24px Rubik,sans-serif;display:flex;align-items:center;justify-content:center;padding:0 18px}
+.wait{text-align:center;padding:30px 10px}
+.wait .av{width:72px;height:72px;font-size:32px;margin:0 auto 10px}
+.ans{font:800 46px/1.1 Rubik,sans-serif;color:var(--y);text-align:center;margin:4px 0 12px;overflow-wrap:anywhere}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;height:180px;margin:10px 0}
+.pod{width:31%;border-radius:14px 14px 0 0;background:#ffffff18;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:8px 4px;font-weight:800;text-align:center;overflow-wrap:anywhere}
+.pod i{font:800 28px Rubik,sans-serif;font-style:normal;color:var(--y)}
+.toast{position:fixed;left:50%;top:12px;transform:translate(-50%,-150%);background:var(--g);color:#08321b;border-radius:14px;padding:10px 16px;font-weight:800;z-index:5;transition:transform .3s;max-width:90vw;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+.toast.warn{background:var(--y);color:#3a2a00}
+.how{display:grid;gap:8px;margin-top:6px}
+.how p{margin:0;display:flex;gap:10px}
+.how b{color:var(--y);font:800 18px Rubik,sans-serif;width:20px;flex:none}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="bar0"><a href="../">← Всички игри</a><span class="net" id="net" hidden></span></div>
+  <div id="view"></div>
+</main>
+<div class="toast" id="toast"></div>
+<script src="../lib/qrcode.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const view=$("view");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rid=()=>Math.random().toString(36).slice(2,10);
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const norm=s=>s.toLowerCase().replace(/ё/g,"е").replace(/ѝ/g,"и").replace(/[^a-zа-я0-9]/gi,"");
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+
+/* ================= ДУМИ ================= */
+const WORDS={
+ easy:"котка куче слънце къща риба кола дърво цвете топка сладолед луна ябълка лодка очила торта звезда облак дъжд чадър банан круша гъба зайче мечка пиле яйце хляб чаша лъжица часовник обувка шапка ръкавица легло стол маса врата прозорец влак самолет велосипед балон подарък свещ книга молив ножица ключ телефон телевизор пеперуда паяк охлюв жаба змия кон крава прасе овца мишка сърце усмивка снежен човек елха морков ягода диня пица".split(" "),
+ hard:"пожарникар Айфелова кула дъга вулкан пингвин робот замък астронавт фар хеликоптер кенгуру китара водопад динозавър пират русалка дракон крокодил жираф слон октопод костенурка таралеж тромпет барабан пиано ракета подводница въртележка палатка лагерен огън кактус пустиня остров съкровище корона вълшебник дядо Коледа снежинка светофар мост небостъргач колело фотоапарат компютър зъбобол готвач лекар учител футбол баскетбол плуване ски скейтборд магнит компас глобус телескоп микроскоп пчела гнездо паяжина".replace("Айфелова кула","Айфелова_кула").replace("лагерен огън","лагерен_огън").replace("дядо Коледа","дядо_Коледа").split(" ").map(w=>w.replace(/_/g," "))
+};
+const pick=a=>a[Math.random()*a.length|0];
+
+/* ================= МИНИ MQTT КЛИЕНТ ================= */
+const QS=new URLSearchParams(location.search);
+const BROKERS=QS.get("broker")?[QS.get("broker")]:["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt"];
+const PREFIX="detski-igri/risuvai/v1/";
+const te=new TextEncoder(),td=new TextDecoder();
+function vlen(n){const o=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d)}while(n>0);return o}
+function pk(type,parts){let L=0;for(const p of parts)L+=p.length;const h=[type,...vlen(L)],out=new Uint8Array(h.length+L);out.set(h,0);let o=h.length;for(const p of parts){out.set(p,o);o+=p.length}return out}
+const s8=s=>{const b=te.encode(s);const o=new Uint8Array(b.length+2);o[0]=b.length>>8;o[1]=b.length&255;o.set(b,2);return o};
+const NET={ws:null,topic:null,cid:"dk"+rid(),buf:new Uint8Array(0),up:false,onMsg:null,onUp:null,retry:0,ping:null,want:false};
+function netState(t,cls){const e=$("net");e.hidden=!t;e.textContent=t||"";e.className="net "+(cls||"")}
+function openWS(url){return new Promise((res,rej)=>{let ws;try{ws=new WebSocket(url,"mqtt")}catch(e){rej(e);return}ws.binaryType="arraybuffer";let done=false;
+  const fin=ok=>{if(done)return;done=true;clearTimeout(to);ok?res(ws):(rej(),ws.onclose=null,ws.onerror=null,ws.onmessage=null,ws.readyState<2&&ws.close())};
+  const to=setTimeout(()=>fin(false),6000);
+  ws.onopen=()=>ws.send(pk(0x10,[s8("MQTT"),new Uint8Array([4,2,0,45]),s8(NET.cid)]));
+  ws.onmessage=e=>{const b=new Uint8Array(e.data);if(!done){if(b[0]===0x20&&b[3]===0){NET.buf=b.slice(4);fin(true)}else fin(false);return}feed(b)};
+  ws.onerror=()=>fin(false);ws.onclose=()=>{if(!done)fin(false);else if(NET.ws===ws)lost()}})}
+function feed(chunk){const n=new Uint8Array(NET.buf.length+chunk.length);n.set(NET.buf);n.set(chunk,NET.buf.length);NET.buf=n;
+  for(;;){const b=NET.buf;if(b.length<2)return;let mul=1,len=0,i=1,x;do{if(i>=b.length)return;x=b[i++];len+=(x&127)*mul;mul*=128}while(x&128);if(b.length<i+len)return;
+    const type=b[0]>>4,body=b.subarray(i,i+len);
+    if(type===3){const tl=(body[0]<<8)|body[1],topic=td.decode(body.subarray(2,2+tl)),q=(b[0]>>1)&3,off=2+tl+(q?2:0);let m;try{m=JSON.parse(td.decode(body.subarray(off)))}catch(e){m=null}if(m&&NET.onMsg)NET.onMsg(m,topic)}
+    NET.buf=b.slice(i+len)}}
+async function netConnect(){
+  netState("Свързване…","");
+  for(const url of BROKERS){try{const ws=await openWS(url);NET.ws=ws;NET.url=url;NET.up=true;NET.retry=0;
+      ws.send(pk(0x82,[new Uint8Array([0,1]),s8(NET.topic),new Uint8Array([0])]));
+      clearInterval(NET.ping);NET.ping=setInterval(()=>{if(NET.ws&&NET.ws.readyState===1)NET.ws.send(new Uint8Array([0xC0,0]))},20000);
+      netState("● свързан","on");NET.onUp&&NET.onUp();return true}catch(e){}}
+  netState("Няма връзка","off");return false}
+function lost(){NET.up=false;NET.ws=null;clearInterval(NET.ping);if(!NET.want)return;netState("Връзката прекъсна… свързвам отново","off");setTimeout(()=>{if(NET.want&&!NET.up)netConnect().then(ok=>{if(!ok)lost()})},Math.min(8000,1000*2**NET.retry++))}
+function send(m){m.f=ME.id;if(NET.ws&&NET.ws.readyState===1){NET.ws.send(pk(0x30,[s8(NET.topic),te.encode(JSON.stringify(m))]));return true}return false}
+async function joinTopic(code){NET.topic=PREFIX+code;NET.want=true;if(NET.ws){try{NET.ws.onclose=null;NET.ws.close()}catch(e){}NET.ws=null}return netConnect()}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&NET.want&&(!NET.ws||NET.ws.readyState>1)){NET.retry=0;netConnect()}if(!document.hidden)wake()});
+
+/* ================= АЗ ================= */
+const PCOL=["#ffd23f","#ff8fb1","#7fe0c8","#ffb44d","#9fb4ff","#c49bff","#8be37a","#ff7a6b"];
+const ME=store.get("risuvai-me",null)||{id:rid(),n:"",c:PCOL[Math.random()*PCOL.length|0]};
+const saveMe=()=>store.set("risuvai-me",ME);
+let wl=null;async function wake(){try{if("wakeLock"in navigator&&!wl&&NET.want){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>wl=null)}}catch(e){}}
+let ac=null;function beep(f=880,d=.12,type="triangle",v=.15){try{ac=ac||new AudioContext();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const ding=()=>{beep(880);setTimeout(()=>beep(1320,.2),100)};
+function toast(t,warn){const e=$("toast");e.textContent=t;e.className="toast on"+(warn?" warn":"");clearTimeout(toast.t);toast.t=setTimeout(()=>e.className="toast"+(warn?" warn":""),2200)}
+const av=p=>`<span class="av" style="background:${esc(p.c)}">${esc((p.n||"?")[0].toUpperCase())}</span>`;
+
+/* ================= ДОМАКИН (пази играта) ================= */
+let H=null;
+const HOSTKEY="risuvai-host";
+function hostNew(code){H={code,players:[],order:[],phase:"lobby",set:{lvl:"easy",rounds:2,time:80},turn:-1,drawer:null,word:null,opts:null,hint:"",dl:0,t0:0,guessed:{},gain:{},strokes:[],used:[],lastSt:0,dirty:true,v:0}}
+const P=id=>H.players.find(p=>p.id===id);
+function hostSave(){if(H)store.set(HOSTKEY,{H:{...H,strokes:[]},at:Date.now()})}
+function pub(){return{code:H.code,phase:H.phase,players:H.players.map(p=>({id:p.id,n:p.n,c:p.c,pts:p.pts,on:p.on})),set:H.set,drawer:H.drawer,hint:H.hint,left:Math.max(0,H.dl-Date.now()),dur:H.phase==="draw"?H.set.time*1000:H.phase==="choose"?15000:7000,
+  turn:H.turn,round:Math.floor(Math.max(0,H.turn)/Math.max(1,H.order.length))+1,rounds:H.set.rounds,guessed:Object.keys(H.guessed),gain:H.phase==="reveal"||H.phase==="final"?H.gain:{},word:H.phase==="reveal"||H.phase==="final"?H.word:null,host:ME.id,v:++H.v}}
+function hostBroadcast(){H.dirty=false;H.lastSt=Date.now();send({t:"st",s:pub()});hostSave()}
+function hostMsg(m){
+  if(!H)return;const now=Date.now();let p=P(m.f);
+  if(p){p.last=now;if(!p.on){p.on=true;H.dirty=true}}
+  switch(m.t){
+   case"who":send({t:"iam"});break;
+   case"hello":{
+     if(!p){p={id:m.f,n:String(m.n||"?").slice(0,14),c:m.c,pts:0,last:now,on:true};H.players.push(p);if(H.phase!=="lobby"&&H.phase!=="final")H.order.push(p.id);chat(`${p.n} влезе в играта`,"sys")}
+     else{p.n=String(m.n||p.n).slice(0,14);p.c=m.c||p.c}
+     H.dirty=true;hostBroadcast();
+     if(H.strokes.length)send({t:"sync",to:m.f,k:H.turn,strokes:H.strokes});
+     if(m.f===H.drawer){if(H.phase==="choose")send({t:"opts",to:m.f,k:H.turn,words:H.opts});if(H.phase==="draw")send({t:"word",to:m.f,k:H.turn,w:H.word})}
+     break}
+   case"bye":if(p){p.on=false;H.dirty=true}break;
+   case"pick":if(H.phase==="choose"&&m.f===H.drawer&&H.opts&&H.opts.includes(m.w))startDraw(m.w);break;
+   case"guess":{
+     if(H.phase!=="draw"||!p||m.f===H.drawer||H.guessed[m.f])break;const g=String(m.g||"").slice(0,40);if(!g.trim())break;
+     if(norm(g)===norm(H.word)){const pts=Math.round(40+60*Math.max(0,H.dl-now)/(H.set.time*1000));H.guessed[m.f]=pts;p.pts+=pts;const d=P(H.drawer);if(d)d.pts+=20;
+       H.gain[m.f]=pts;H.gain[H.drawer]=(H.gain[H.drawer]||0)+20;send({t:"chat",n:p.n,c:p.c,txt:"позна! +"+pts,ok:1,who:m.f});H.dirty=true;
+       const left=H.players.filter(q=>q.on&&q.id!==H.drawer&&H.order.includes(q.id)&&!H.guessed[q.id]);if(!left.length)setTimeout(()=>{if(H.phase==="draw")endTurn()},1200)}
+     else{send({t:"chat",n:p.n,c:p.c,txt:g});const a=norm(g),b=norm(H.word);if(b.length>=4&&lev(a,b)===1)send({t:"close",to:m.f})}
+     break}
+   case"d":if(H.phase==="draw"&&m.f===H.drawer&&m.k===H.turn){if(!H.strokes[m.i])for(let j=H.strokes.length;j<=m.i;j++)H.strokes[j]={c:m.c,w:m.w,p:[]};H.strokes[m.i].p.push(...m.p)}break;
+   case"undo":if(m.f===H.drawer)H.strokes.length=Math.max(0,m.i);break;
+   case"clr":if(m.f===H.drawer)H.strokes.length=0;break;
+  }
+}
+function chat(txt,cls){send({t:"chat",txt,sys:1})}
+function hostStart(){const on=H.players.filter(p=>p.on);if(on.length<2){toast("Трябват поне двама играчи",1);return}
+  H.order=on.map(p=>p.id);H.players.forEach(p=>p.pts=0);H.turn=-1;H.used=[];nextTurn()}
+function wordsFor(){const L=H.set.lvl==="mix"?[...WORDS.easy,...WORDS.hard]:WORDS[H.set.lvl];const out=[];let guard=0;while(out.length<3&&guard++<200){const w=pick(L);if(!out.includes(w)&&!H.used.includes(w))out.push(w)}while(out.length<3)out.push(pick(L));return out}
+function nextTurn(){
+  const total=H.order.length*H.set.rounds;let guard=0;
+  do{H.turn++;if(H.turn>=total){H.phase="final";H.gain={};H.dirty=true;hostBroadcast();return}H.drawer=H.order[H.turn%H.order.length]}while((!P(H.drawer)||!P(H.drawer).on)&&guard++<50);
+  H.phase="choose";H.opts=wordsFor();H.word=null;H.strokes=[];H.guessed={};H.gain={};H.hint="";H.dl=Date.now()+15000;
+  hostBroadcast();send({t:"opts",to:H.drawer,k:H.turn,words:H.opts});
+}
+const mask=w=>[...w].map(ch=>ch===" "?"  ":"_ ").join("").trim();
+function startDraw(w){H.word=w;H.used.push(w);H.phase="draw";H.t0=Date.now();H.dl=H.t0+H.set.time*1000;H.hint=mask(w);H.revealed=[];hostBroadcast();send({t:"word",to:H.drawer,k:H.turn,w})}
+function endTurn(){H.phase="reveal";H.dl=Date.now()+7000;hostBroadcast()}
+function hostTick(){
+  if(!H)return;const now=Date.now(),me=P(ME.id);if(me){me.last=now;me.on=true}
+  for(const p of H.players)if(p.on&&now-p.last>15000){p.on=false;H.dirty=true}
+  if(H.phase==="choose"&&(now>H.dl||!P(H.drawer)?.on))startDraw(H.opts[0]);
+  else if(H.phase==="draw"){
+    const fr=(now-H.t0)/(H.set.time*1000),w=H.word,letters=[...w].map((c,i)=>i).filter(i=>w[i]!==" ");
+    const want=fr>.75?2:fr>.5?1:0;while((H.revealed||[]).length<Math.min(want,letters.length-1)){const cand=letters.filter(i=>!H.revealed.includes(i));H.revealed.push(H.revealed.length?pick(cand):letters[0])}
+    const hint=[...w].map((c,i)=>c===" "?"  ":H.revealed.includes(i)?c+" ":"_ ").join("").trim();if(hint!==H.hint){H.hint=hint;H.dirty=true}
+    if(now>H.dl||!P(H.drawer)?.on&&now-P(H.drawer).last>20000)endTurn()}
+  else if(H.phase==="reveal"&&now>H.dl)nextTurn();
+  if(H.dirty||now-H.lastSt>2500)hostBroadcast();
+}
+setInterval(hostTick,300);
+
+/* ================= ИГРАЧ (всеки телефон) ================= */
+let C=null,code=null,lastHost=0,myOpts=null,myWord=null,strokes=[],screenKey="",feedItems=[],joinTimer=null;
+function onMsg(m){
+  if(H&&m.t!=="st"&&m.t!=="iam"&&m.t!=="chat"&&m.t!=="opts"&&m.t!=="word"&&m.t!=="sync"&&m.t!=="close")hostMsg(m);
+  if(m.to&&m.to!==ME.id)return;
+  switch(m.t){
+   case"st":if(H&&m.f!==ME.id)break;if(C&&m.s.v<C.v&&m.s.host===C.host)break;
+     {const prevTurn=C?.turn,prevPhase=C?.phase;C=m.s;C.dl=Date.now()+C.left;lastHost=Date.now();clearTimeout(joinTimer);
+      if(C.turn!==prevTurn){strokes=[];feedItems=[];myOpts=null;myWord=null}
+      if(C.phase==="draw"&&prevPhase!=="draw"&&C.drawer!==ME.id)beep(660,.15);
+      render()}break;
+   case"opts":if(m.to===ME.id){myOpts=m.words;myOptsK=m.k;beep(990,.2);render()}break;
+   case"word":if(m.to===ME.id){myWord=m.w;render()}break;
+   case"sync":if(m.to===ME.id&&C&&m.k===C.turn){strokes=m.strokes.map(s=>({c:s.c,w:s.w,p:s.p.slice()}));redrawBoard()}break;
+   case"chat":addFeed(m);if(m.ok){ding();if(m.who===ME.id)toast("Браво! Позна! 🎉")}break;
+   case"close":toast("Почти! Много си близо 🤏",1);break;
+   case"d":if(m.f!==ME.id&&C&&m.k===C.turn){if(!strokes[m.i])for(let j=strokes.length;j<=m.i;j++)strokes[j]={c:m.c,w:m.w,p:[]};const s=strokes[m.i],from=s.p.length;s.p.push(...m.p);drawFrom(s,from)}break;
+   case"undo":if(m.f!==ME.id){strokes.length=Math.max(0,m.i);redrawBoard()}break;
+   case"clr":if(m.f!==ME.id){strokes.length=0;redrawBoard()}break;
+  }
+}
+let myOptsK=-1;
+NET.onMsg=onMsg;
+NET.onUp=()=>{send({t:"hello",n:ME.n,c:ME.c});if(H){H.dirty=true}};
+setInterval(()=>{if(NET.up&&code&&!H)send({t:"hb"})},4000);
+setInterval(()=>{const e=$("hostlost");if(e)e.hidden=!(C&&!H&&Date.now()-lastHost>9000)},1000);
+
+/* ----- рисуване ----- */
+function bctx(){const cv=$("board");return cv?[cv,cv.getContext("2d")]:[null,null]}
+function sizeBoard(){const[cv]=bctx();if(!cv)return;const r=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*r)||300;if(cv.width!==w){cv.width=w;cv.height=w}redrawBoard()}
+function seg(ctx,W,s,i){const p=s.p;ctx.strokeStyle=s.c;ctx.fillStyle=s.c;ctx.lineWidth=s.w/1000*W;ctx.lineCap="round";ctx.lineJoin="round";
+  if(i===0){ctx.beginPath();ctx.arc(p[0]/1000*W,p[1]/1000*W,s.w/2000*W,0,7);ctx.fill();return}
+  ctx.beginPath();ctx.moveTo(p[i-2]/1000*W,p[i-1]/1000*W);ctx.lineTo(p[i]/1000*W,p[i+1]/1000*W);ctx.stroke()}
+function drawFrom(s,from){const[cv,ctx]=bctx();if(!cv)return;for(let i=from;i<s.p.length;i+=2)seg(ctx,cv.width,s,i)}
+function redrawBoard(){const[cv,ctx]=bctx();if(!cv)return;ctx.fillStyle="#fffdf7";ctx.fillRect(0,0,cv.width,cv.height);for(const s of strokes)if(s)for(let i=0;i<s.p.length;i+=2)seg(ctx,cv.width,s,i)}
+addEventListener("resize",sizeBoard);
+
+/* ----- чат ----- */
+function addFeed(m){feedItems.push(m);if(feedItems.length>40)feedItems.shift();const f=$("feed");if(f){f.insertAdjacentHTML("beforeend",feedHTML(m));f.scrollTop=f.scrollHeight}}
+const feedHTML=m=>m.sys?`<div class="msg sys">${esc(m.txt)}</div>`:`<div class="msg${m.ok?" ok":""}"><b>${esc(m.n)}</b> ${esc(m.txt)}</div>`;
+
+/* ================= ЕКРАНИ ================= */
+function home(err){
+  NET.want=false;screenKey="";
+  const last=store.get("risuvai-last",null),hs=store.get(HOSTKEY,null),canBack=last&&Date.now()-last.at<3*3600e3;
+  const hashCode=(location.hash.match(/^#(\d{4})$/)||[])[1];
+  view.innerHTML=`<h1>Рисувай <span>и познай</span></h1><p class="lead">Всеки играе от своя телефон. Един рисува тайна дума, другите познават.</p>
+  <div class="card"><label class="field">Твоето име<input id="nm" maxlength="12" value="${esc(ME.n)}" placeholder="напр. Мама" autocomplete="nickname"></label>
+  <div class="colors" id="cols">${PCOL.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Цвят" aria-pressed="${c===ME.c}"></button>`).join("")}</div></div>
+  <div class="card"><h2>Влез в игра</h2><div class="row"><label class="field">Код от 4 цифри<input id="jc" inputmode="numeric" maxlength="4" pattern="[0-9]*" value="${hashCode||""}" placeholder="1234"></label></div>
+  <button class="big" id="join">Влез</button>${err?`<div class="err">${esc(err)}</div>`:""}</div>
+  <div class="card"><h2>Или започни нова</h2><p class="lead" style="margin:0">Ще получиш код, който казваш на другите.</p><button class="big alt" id="host">Нова игра</button>
+  ${canBack?`<button class="link" id="back">Върни се в игра ${esc(last.code)}</button>`:""}</div>
+  <div class="card"><h2>Как се играе</h2><div class="how">
+   <p><b>1</b>Един натиска „Нова игра“ и получава код. Другите го въвеждат или сканират QR кода.</p>
+   <p><b>2</b>Редувате се да рисувате дума, която само рисуващият вижда. Рисунката се появява на живо при всички.</p>
+   <p><b>3</b>Другите пишат догадки. Колкото по-бързо познаеш, толкова повече точки. Рисуващият печели по 20 точки за всеки, който познае.</p>
+   <p><b>4</b>С времето се появяват подсказки: колко букви има думата и някои от тях.</p></div></div>`;
+  const nm=()=>{ME.n=$("nm").value.trim().slice(0,12);saveMe();return ME.n};
+  $("cols").onclick=e=>{const b=e.target.closest("button");if(!b)return;ME.c=b.dataset.c;saveMe();$("cols").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+  $("join").onclick=()=>{if(!nm()){toast("Напиши името си",1);$("nm").focus();return}const c=$("jc").value.trim();if(!/^\d{4}$/.test(c)){toast("Кодът е 4 цифри",1);return}join(c)};
+  $("host").onclick=()=>{if(!nm()){toast("Напиши името си",1);$("nm").focus();return}createHost()};
+  if($("back"))$("back").onclick=()=>{if(!nm())ME.n=ME.n||"Играч";if(last.host&&hs&&hs.H.code===last.code){H=hs.H;H.strokes=[];H.dirty=true;H.players.forEach(p=>p.last=Date.now());code=H.code;connectAs(code)}else join(last.code)};
+  if(hashCode&&ME.n)setTimeout(()=>$("join").focus(),50);
+}
+async function connectAs(c){
+  code=c;C=null;strokes=[];feedItems=[];screenKey="";
+  view.innerHTML=`<div class="wait"><h2>Свързване…</h2><p class="lead">Свързвам се със стая ${esc(c)}</p></div>`;
+  const ok=await joinTopic(c);
+  if(!ok){NET.want=false;home("Няма интернет връзка или сървърът не отговаря. Опитай пак.");return false}
+  store.set("risuvai-last",{code:c,host:!!H,at:Date.now()});wake();return true}
+async function join(c){
+  H=null;if(!await connectAs(c))return;
+  clearTimeout(joinTimer);joinTimer=setTimeout(()=>{if(!C){NET.want=false;try{NET.ws&&NET.ws.close()}catch(e){}home(`Няма игра с код ${c}. Провери кода.`)}},7000);
+}
+async function createHost(){
+  const c=String(1000+Math.random()*9000|0);hostNew(c);H.players.push({id:ME.id,n:ME.n,c:ME.c,pts:0,last:Date.now(),on:true});
+  // проверка дали кодът е свободен
+  const mine=H;let busy=false;const prev=NET.onMsg;NET.onMsg=m=>{if((m.t==="iam"||m.t==="st")&&m.f!==ME.id)busy=true;prev(m)};
+  H=null;if(!await connectAs(c)){NET.onMsg=prev;return}send({t:"who"});await new Promise(r=>setTimeout(r,1200));NET.onMsg=prev;
+  if(busy){NET.want=false;try{NET.ws.close()}catch(e){}return createHost()}
+  H=mine;store.set("risuvai-last",{code:c,host:true,at:Date.now()});hostBroadcast();
+}
+function leave(){if(code)send({t:"bye"});NET.want=false;try{NET.ws&&NET.ws.close()}catch(e){}H=null;C=null;code=null;store.set("risuvai-last",null);try{localStorage.removeItem(HOSTKEY)}catch(e){}netState("");if(wl){wl.release();wl=null}history.replaceState(null,"",location.pathname);home()}
+
+function render(){
+  if(!C)return;
+  const amDrawer=C.drawer===ME.id,key=[C.phase,C.turn,amDrawer?1:0,C.phase==="choose"&&amDrawer&&myOpts&&myOptsK===C.turn?"o":"",C.phase==="draw"&&amDrawer&&myWord?"w":"",C.phase==="lobby"&&H?"h":""].join("|");
+  if(key!==screenKey){screenKey=key;build(amDrawer)}
+  update(amDrawer);
+}
+function build(amDrawer){
+  const ph=C.phase,dr=C.players.find(p=>p.id===C.drawer);
+  if(ph==="lobby"){
+    const url=location.origin+location.pathname+"#"+C.code;
+    view.innerHTML=`<div class="card" style="text-align:center"><p class="lead" style="margin:0">Код на играта</p><div class="code">${esc(C.code)}</div>
+      <div class="qr" id="qr"></div><p class="small">Другите сканират кода или отварят играта и въвеждат цифрите.</p>
+      <button class="link" id="copy">Копирай линка за покана</button></div>
+      <div class="card"><h2>Играчи</h2><div class="plist" id="pl"></div><p class="small" id="hostlost" hidden>Чакаме домакина…</p></div>
+      <div class="card" id="setc">${H?`<h2>Настройки</h2><div class="row"><label class="field">Думи<select id="lv"><option value="easy">Лесни</option><option value="hard">Трудни</option><option value="mix">Смесени</option></select></label>
+       <label class="field">Кръгове<select id="rd"><option>1</option><option>2</option><option>3</option></select></label><label class="field">Време<select id="tm"><option value="60">60 сек</option><option value="80">80 сек</option><option value="100">100 сек</option></select></label></div>
+       <button class="big" id="start">Започни играта</button>`:`<h2>Чакаме…</h2><p class="lead" id="setinfo" style="margin:0"></p>`}</div>
+      <p style="text-align:center"><button class="link" id="lv0">Излез</button></p>`;
+    try{const q=qrcode(0,"M");q.addData(url);q.make();$("qr").innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){$("qr").hidden=true}
+    $("copy").onclick=async()=>{try{if(navigator.share){await navigator.share({title:"Рисувай и познай",text:"Влез в играта с код "+C.code,url});return}await navigator.clipboard.writeText(url);toast("Линкът е копиран")}catch(e){toast("Кодът е "+C.code)}};
+    if(H){$("lv").value=H.set.lvl;$("rd").value=H.set.rounds;$("tm").value=H.set.time;
+      $("lv").onchange=e=>{H.set.lvl=e.target.value;H.dirty=true};$("rd").onchange=e=>{H.set.rounds=+e.target.value;H.dirty=true};$("tm").onchange=e=>{H.set.time=+e.target.value;H.dirty=true};
+      $("start").onclick=hostStart}
+    $("lv0").onclick=leave;return}
+  if(ph==="choose"){
+    if(amDrawer&&myOpts&&myOptsK===C.turn){view.innerHTML=`${topHTML()}<h2>Твой ред е да рисуваш!</h2><p class="lead">Избери дума. Само ти я виждаш.</p><div class="words" id="ws">${myOpts.map(w=>`<button class="word" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>${chipsHTML()}`;
+      $("ws").onclick=e=>{const b=e.target.closest(".word");if(b){send({t:"pick",w:b.dataset.w});$("ws").querySelectorAll("button").forEach(x=>x.disabled=true)}}}
+    else view.innerHTML=`${topHTML()}<div class="wait">${dr?av(dr):""}<h2>${esc(dr?dr.n:"…")} избира дума</h2><p class="lead">Пригответе се да познавате!</p></div>${chipsHTML()}`;
+    return}
+  if(ph==="draw"){
+    if(amDrawer){
+      view.innerHTML=`${topHTML()}<canvas class="board" id="board"></canvas>
+      <div class="tools" id="tl">${["#1a1d4a","#e63946","#ff8c1a","#ffd23f","#2fb35b","#2e86de","#8e44ad","#8b5a2b"].map((c,i)=>`<button class="sw" style="background:${c}" data-c="${c}" aria-label="Цвят" aria-pressed="${i===0}"></button>`).join("")}
+      <button class="tb" data-s="12" aria-pressed="false">тънко</button><button class="tb" data-s="22" aria-pressed="true">средно</button><button class="tb" data-s="45" aria-pressed="false">дебело</button>
+      <button class="tb" id="er" aria-pressed="false">гума</button><button class="tb" id="un">↶ назад</button><button class="tb" id="cl">изчисти</button></div>
+      <div class="feed" id="feed"></div>${chipsHTML()}`;
+      setupDrawing()}
+    else{
+      view.innerHTML=`${topHTML()}<canvas class="board" id="board"></canvas>
+      <form class="guess" id="gf"><input id="gi" placeholder="Какво е това?" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Твоята догадка" maxlength="40"><button>Познай</button></form>
+      <div class="feed" id="feed"></div>${chipsHTML()}`;
+      $("gf").onsubmit=e=>{e.preventDefault();const v=$("gi").value.trim();if(!v)return;if(!send({t:"guess",g:v}))toast("Няма връзка",1);$("gi").value=""}}
+    $("feed").innerHTML=feedItems.map(feedHTML).join("");sizeBoard();return}
+  if(ph==="reveal"){
+    const sorted=[...C.players].sort((a,b)=>b.pts-a.pts);
+    view.innerHTML=`${topHTML()}<p class="lead" style="text-align:center;margin:10px 0 0">${esc(dr?dr.n:"")} рисуваше</p><div class="ans">${esc(C.word||"")}</div>
+    <div class="plist">${sorted.map(p=>`<div class="pl${p.on?"":" off"}">${av(p)}${esc(p.n)}<span class="r">${p.pts}${C.gain[p.id]?`<small>+${C.gain[p.id]}</small>`:""}</span></div>`).join("")}</div>
+    <p class="small">Следващият кръг започва след малко…</p>`;return}
+  if(ph==="final"){
+    const s=[...C.players].sort((a,b)=>b.pts-a.pts),pl=p=>s.findIndex(q=>q.pts===p.pts)+1,top=s.filter(p=>p.pts===s[0]?.pts),o=[s[1],s[0],s[2]],h=[120,165,90];
+    view.innerHTML=`<h2 style="text-align:center;margin-top:14px">🏆 ${top.length>1?"Равенство: "+top.map(p=>esc(p.n)).join(", ").replace(/, ([^,]*)$/," и $1")+"!":"Победител: "+esc(s[0]?.n||"")+"!"}</h2>
+    <div class="podium">${o.map((p,i)=>p?`<div class="pod" style="height:${h[i]}px">${av(p)}${esc(p.n)}<i>${pl(p)}</i></div>`:"").join("")}</div>
+    <div class="plist">${s.map((p,i)=>`<div class="pl">${av(p)}${pl(p)}. ${esc(p.n)}<span class="r">${p.pts}</span></div>`).join("")}</div>
+    ${H?`<button class="big" id="again">Нова игра със същите играчи</button>`:`<p class="small">Домакинът може да започне нова игра.</p>`}
+    <p style="text-align:center"><button class="link" id="lv0">Излез</button></p>`;
+    if(H)$("again").onclick=()=>{H.phase="lobby";H.turn=-1;H.players.forEach(p=>p.pts=0);hostBroadcast()};$("lv0").onclick=leave;
+    if(top.some(p=>p.id===ME.id)){ding();setTimeout(ding,300)}return}
+}
+function topHTML(){
+  const ph=C.phase,amDrawer=C.drawer===ME.id;let w="";
+  if(ph==="draw")w=amDrawer?`${esc(myWord||"…")}<small>Рисувай тази дума</small>`:`<span id="hint">${esc(C.hint)}</span><small>${[...(C.hint||"")].filter(c=>c!==" ").length} букви</small>`;
+  else if(ph==="choose")w=`Кръг ${C.round} от ${C.rounds}<small>${amDrawer?"Ти рисуваш":"Избира се дума"}</small>`;
+  else w=`Кръг ${Math.min(C.round,C.rounds)} от ${C.rounds}<small>Край на хода</small>`;
+  return `<div class="top"><div class="w" id="topw">${w}</div><div class="timer" id="timer"><b>–</b></div></div><p class="small" id="hostlost" hidden>Връзката с домакина се загуби. Чакаме…</p>`}
+const chipsHTML=()=>`<div class="chips" id="chips"></div>`;
+function update(amDrawer){
+  const pl=$("pl");if(pl)pl.innerHTML=C.players.map(p=>`<div class="pl${p.on?"":" off"}">${av(p)}${esc(p.n)}${p.id===C.host?" 👑":""}<span class="r" style="font-size:13px;color:var(--g)">${p.id===ME.id?"ти":p.on?"свързан":"няма връзка"}</span></div>`).join("");
+  const si=$("setinfo");if(si)si.textContent=`Домакинът ще започне играта. Думи: ${{easy:"лесни",hard:"трудни",mix:"смесени"}[C.set.lvl]}, кръгове: ${C.set.rounds}, време: ${C.set.time} сек.`;
+  const ch=$("chips");if(ch)ch.innerHTML=[...C.players].sort((a,b)=>b.pts-a.pts).map(p=>`<span class="chip${C.guessed.includes(p.id)?" ok":""}${p.on?"":" off"}">${av(p)}${esc(p.n)} ${p.id===C.drawer?"✏️":C.guessed.includes(p.id)?"✓":""} · ${p.pts}</span>`).join("");
+  const h=$("hint");if(h&&C.phase==="draw")h.textContent=C.hint;
+  const gi=$("gi");if(gi){const done=C.guessed.includes(ME.id);gi.disabled=done;gi.placeholder=done?"Позна! Изчакай другите…":"Какво е това?"}
+}
+setInterval(()=>{const t=$("timer");if(!t||!C)return;const left=Math.max(0,C.dl-Date.now()),sec=Math.ceil(left/1000);t.querySelector("b").textContent=sec;t.style.setProperty("--p",Math.min(100,left/C.dur*100)+"%");t.classList.toggle("low",sec<=10&&C.phase==="draw");
+  if(C.phase==="draw"&&sec<=5&&sec>0&&sec!==update.lastBeep){update.lastBeep=sec;beep(520,.06,"square",.05)}},250);
+
+/* ----- инструменти за рисуване ----- */
+function setupDrawing(){
+  const cv=$("board");let col="#1a1d4a",w=22,erase=false,cur=null,pend=[],ci=-1;
+  $("tl").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.c){col=b.dataset.c;erase=false;$("er").setAttribute("aria-pressed",false);$("tl").querySelectorAll(".sw").forEach(x=>x.setAttribute("aria-pressed",x===b))}
+    else if(b.dataset.s){w=+b.dataset.s;$("tl").querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",x===b))}
+    else if(b.id==="er"){erase=!erase;b.setAttribute("aria-pressed",erase)}
+    else if(b.id==="un"){if(strokes.length){strokes.pop();send({t:"undo",k:C.turn,i:strokes.length});redrawBoard()}}
+    else if(b.id==="cl"){strokes.length=0;send({t:"clr",k:C.turn});redrawBoard()}};
+  const pt=e=>{const r=cv.getBoundingClientRect();return[Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*1000),Math.round(Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))*1000)]};
+  const flush=()=>{if(!pend.length||ci<0)return;const s=strokes[ci];send({t:"d",k:C.turn,i:ci,c:s.c,w:s.w,p:pend});pend=[]};
+  const fl=setInterval(()=>{if(!document.body.contains(cv)){clearInterval(fl);return}flush()},60);
+  const add=p=>{const s=strokes[ci],from=s.p.length;s.p.push(...p);pend.push(...p);drawFrom(s,from)};
+  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);flush();strokes.push({c:erase?"#fffdf7":col,w:erase?60:w,p:[]});ci=strokes.length-1;cur=1;add(pt(e))};
+  cv.onpointermove=e=>{if(!cur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs){const p=pt(ev),s=strokes[ci],n=s.p.length;if(n>=2&&Math.abs(s.p[n-2]-p[0])+Math.abs(s.p[n-1]-p[1])<4)continue;add(p)}};
+  cv.onpointerup=cv.onpointercancel=()=>{cur=null;flush()};
+}
+
+/* ----- старт ----- */
+home();
+const hs0=location.hash.match(/^#(\d{4})$/);if(hs0&&ME.n)join(hs0[1]);
+addEventListener("pagehide",()=>{if(code&&!H)send({t:"bye"})});
+}
+</script>
+</body>
+</html>
