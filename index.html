@@ -2,36 +2,158 @@
 <html lang="bg">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Детски игри</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#3d40c9">
+<meta name="theme-color" content="#16123f">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-body{margin:0;min-height:100vh;font:18px/1.4 "Baloo 2",system-ui,sans-serif;background:#7fd3ff;color:#18324a;display:grid;place-items:center;padding:16px;box-sizing:border-box}
-main{width:100%;max-width:420px}
-h1{font-size:clamp(34px,8vw,52px);margin:0 0 16px;text-align:center}
-ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
-a{display:block;padding:16px 24px;border-radius:20px;background:#ffb627;color:#18324a;font-weight:800;font-size:22px;text-decoration:none;box-shadow:0 5px 0 #e0901a;text-align:center}
-.install{margin-top:24px;background:#3d40c9;color:#fff;border-radius:20px;padding:14px 18px;text-align:center}
-.install button{font:inherit;font-weight:800;font-size:20px;border:0;border-radius:99px;background:#ffd23f;color:#18324a;min-height:52px;padding:0 28px;cursor:pointer;box-shadow:0 4px 0 #c99a00}
-.install p{margin:0 0 10px}
+:root{--bg:#16123f;--ink:#fff;--soft:#b9b6e8;--y:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html{background:#16123f}
+body{margin:0;min-height:100vh;font:16px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(120% 60% at 50% -10%,#3b2fa0 0%,transparent 60%),radial-gradient(80% 50% at 100% 100%,#2a1b6e 0%,transparent 60%),var(--bg);background-attachment:fixed;-webkit-tap-highlight-color:transparent}
+main{max-width:900px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;margin:6px 2px 18px}
+.logo{width:52px;height:52px;border-radius:16px;flex:none;box-shadow:0 6px 18px #0006}
+h1{font:800 30px/1.05 Rubik,sans-serif;margin:0;letter-spacing:-.01em}
+h1 small{display:block;font:700 14px Nunito,sans-serif;color:var(--soft);letter-spacing:0;margin-top:3px}
+h2{font:800 15px Rubik,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:22px 4px 10px;display:flex;align-items:center;gap:8px}
+h2::after{content:"";flex:1;height:1px;background:#ffffff1f}
+.grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+.grid a{display:flex;flex-direction:column;height:100%;border-radius:24px;overflow:hidden;position:relative;text-decoration:none;color:#fff;background:var(--c1);
+  box-shadow:0 10px 24px #0007,inset 0 0 0 1px #ffffff22;transition:transform .15s ease,box-shadow .15s ease;position:relative}
+.grid a:active{transform:scale(.97)}
+@media(hover:hover){.grid a:hover{transform:translateY(-3px);box-shadow:0 16px 30px #0008,inset 0 0 0 1px #ffffff33}}
+.grid a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.pic{display:block;position:relative;width:100%;aspect-ratio:5/4;overflow:hidden;background:linear-gradient(160deg,var(--c2),var(--c1))}
+.pic svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+.txt{padding:10px 12px 12px;background:linear-gradient(180deg,#0000,#0003);flex:1}
+.txt b{display:block;font:800 17px/1.15 Rubik,sans-serif}
+.txt span{display:block;font-size:13px;color:#ffffffc4;margin-top:3px;font-weight:700}
+.tag{position:absolute;z-index:2;top:8px;left:8px;background:#0008;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border-radius:99px;padding:3px 9px;font:800 11px Nunito,sans-serif;letter-spacing:.02em}
+.wide{grid-column:span 2}
+@media(min-width:640px){.wide{grid-column:span 1}}
+.wide .pic{aspect-ratio:2/1}
+@media(min-width:640px){.wide .pic{aspect-ratio:5/4}}
+.install{margin-top:24px;background:#ffffff12;border:1px solid #ffffff22;border-radius:20px;padding:14px 18px;text-align:center}
+.install button{font:800 18px Nunito,sans-serif;border:0;border-radius:99px;background:var(--y);color:#1d1846;min-height:50px;padding:0 26px;cursor:pointer;box-shadow:0 4px 0 #c99a00}
+.install p{margin:0 0 10px;color:var(--soft);font-weight:700}
+#howto p{margin:0}
+@media(prefers-reduced-motion:reduce){.grid a{transition:none}}
 </style>
 </head>
 <body>
 <main>
-<h1>Детски игри</h1>
-<ul>
-  <li><a href="nameri-dvoikite/">Намери двойките</a></li>
-  <li><a href="angliyski/">Английски думи (9–13 г.)</a></li>
-  <li><a href="futbol/">Дузпи ⚽</a></li>
-  <li><a href="ambistoma/">Моята амбистома 🦎</a></li>
-  <li><a href="pop-zvezda/">Поп звезда 🎤</a></li>
-  <li><a href="risuvai/">Рисувай и познай 🎨</a></li>
-  <li><a href="veriga/">Верига от думи 🔗</a></li>
+<header>
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff7a59"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lg)"/><path d="M14 30h36a6 6 0 0 1 6 6v6a8 8 0 0 1-14 5l-3-4H25l-3 4a8 8 0 0 1-14-5v-6a6 6 0 0 1 6-6z" fill="#1d1846"/><circle cx="20" cy="38" r="3.2" fill="#ffd23f"/><rect x="18.8" y="33" width="2.4" height="10" rx="1" fill="#ffd23f"/><rect x="15" y="36.8" width="10" height="2.4" rx="1" fill="#ffd23f"/><circle cx="44" cy="35" r="2.6" fill="#ff7a59"/><circle cx="49" cy="40" r="2.6" fill="#7fe0c8"/><path d="M24 22c2-6 14-6 16 0" stroke="#1d1846" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+  <h1>Детски игри<small id="hi">Избери игра</small></h1>
+</header>
+
+<h2>Семейни · всеки от своя телефон</h2>
+<ul class="grid">
+  <li class="wide"><a href="risuvai/" style="--c1:#c2410c;--c2:#fb923c"><span class="tag">👥 2–8 играчи</span>
+    <span class="pic"><svg viewBox="0 0 200 160" aria-hidden="true">
+      <circle cx="170" cy="22" r="30" fill="#fff" opacity=".12"/><circle cx="20" cy="150" r="40" fill="#fff" opacity=".1"/>
+      <g transform="rotate(-6 100 80)"><rect x="42" y="26" width="116" height="100" rx="10" fill="#fffdf7"/><rect x="42" y="26" width="116" height="100" rx="10" fill="none" stroke="#0002" stroke-width="2"/>
+      <circle cx="128" cy="52" r="12" fill="none" stroke="#f59e0b" stroke-width="4"/><g stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"><path d="M128 32v-4M128 76v-4M108 52h-4M152 52h-4M114 38l-3-3M145 69l-3-3M142 38l3-3M111 69l3-3"/></g>
+      <path d="M62 112V86l20-16 20 16v26z" fill="none" stroke="#1d4ed8" stroke-width="4" stroke-linejoin="round"/><rect x="76" y="96" width="11" height="16" fill="none" stroke="#e11d48" stroke-width="3.5"/>
+      <path d="M50 118c30-6 70 4 100-2" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+      <g transform="rotate(38 160 110)"><rect x="150" y="70" width="16" height="74" rx="3" fill="#facc15"/><rect x="150" y="70" width="16" height="10" fill="#f472b6"/><rect x="150" y="80" width="16" height="4" fill="#cbd5e1"/><path d="M150 144l8 16 8-16z" fill="#fde68a"/><path d="M155 154l3 6 3-6z" fill="#1f2937"/></g>
+      <g transform="translate(14 96)"><ellipse cx="22" cy="20" rx="24" ry="18" fill="#fde68a"/><circle cx="12" cy="14" r="4.5" fill="#ef4444"/><circle cx="24" cy="9" r="4.5" fill="#3b82f6"/><circle cx="34" cy="16" r="4.5" fill="#22c55e"/><circle cx="16" cy="27" r="5" fill="#c2410c"/></g>
+    </svg></span>
+    <span class="txt"><b>Рисувай и познай</b><span>Рисуваш тайна дума, другите познават</span></span></a></li>
+  <li class="wide"><a href="veriga/" style="--c1:#0f5f50;--c2:#2bb59a"><span class="tag">👥 2–8 играчи</span>
+    <span class="pic"><svg viewBox="0 0 200 160" aria-hidden="true">
+      <circle cx="30" cy="20" r="34" fill="#fff" opacity=".1"/><circle cx="185" cy="140" r="44" fill="#fff" opacity=".08"/>
+      <g font-family="Rubik,sans-serif" font-weight="800" font-size="20">
+        <g transform="rotate(-8 50 48)"><rect x="14" y="30" width="74" height="36" rx="10" fill="#fffdf7"/><text x="51" y="55" text-anchor="middle" fill="#1a3a33">агн<tspan fill="#e0532f">е</tspan></text></g>
+        <g transform="rotate(4 120 84)"><rect x="80" y="66" width="80" height="36" rx="10" fill="#fffdf7"/><text x="120" y="91" text-anchor="middle" fill="#1a3a33"><tspan fill="#1f8a6f">е</tspan>ле<tspan fill="#e0532f">н</tspan></text></g>
+        <g transform="rotate(-5 70 124)"><rect x="34" y="106" width="74" height="36" rx="10" fill="#fffdf7"/><text x="71" y="131" text-anchor="middle" fill="#1a3a33"><tspan fill="#1f8a6f">н</tspan>о<tspan fill="#e0532f">с</tspan></text></g>
+      </g>
+      <g fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"><path d="M88 52c12 0 18 6 20 12"/><path d="M96 104c-4 4-8 6-12 6"/></g>
+      <rect x="128" y="112" width="58" height="34" rx="10" fill="#ffd23f"/><text x="157" y="137" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="22" fill="#1d1846">С…</text>
+      <g transform="translate(160 16)"><circle r="16" fill="#3ddc84"/><path d="M-7 0l5 5 9-10" stroke="#06301c" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </svg></span>
+    <span class="txt"><b>Верига от думи</b><span>Дума с последната буква и правопис</span></span></a></li>
 </ul>
+
+<h2>Игри</h2>
+<ul class="grid">
+  <li><a href="ambistoma/" style="--c1:#0e6e8c;--c2:#3cc6d9"><span class="tag">🫧 Любимец</span>
+    <span class="pic"><svg viewBox="0 0 200 160" aria-hidden="true">
+      <defs><radialGradient id="ax" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#ffd6e3"/><stop offset="1" stop-color="#f58fb0"/></radialGradient></defs>
+      <path d="M0 132c30-8 60 6 100 0s70-8 100 0v28H0z" fill="#e9c98f"/><path d="M0 140c40-6 70 4 110-2s60-4 90 2v20H0z" fill="#d9b36f"/>
+      <path d="M22 140c-4-26 6-48 2-70M30 140c2-22 12-38 8-60" stroke="#2f9e6e" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M176 140c3-22-6-40-1-62M168 140c-2-18 6-30 3-48" stroke="#3fb77f" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g fill="#fff" opacity=".55"><circle cx="150" cy="30" r="5"/><circle cx="160" cy="16" r="3.5"/><circle cx="144" cy="50" r="3"/><circle cx="52" cy="24" r="3"/></g>
+      <path d="M70 118c-10 4-28 6-40 0 14-2 24-8 32-14z" fill="#f7a6c1"/>
+      <ellipse cx="102" cy="110" rx="40" ry="18" fill="url(#ax)"/>
+      <g stroke="#e0527e" stroke-width="7" stroke-linecap="round" fill="none"><path d="M66 74c-12-6-20-16-22-26"/><path d="M64 86c-16 0-26-6-32-14"/><path d="M68 98c-14 6-26 6-34 2"/><path d="M134 74c12-6 20-16 22-26"/><path d="M136 86c16 0 26-6 32-14"/><path d="M132 98c14 6 26 6 34 2"/></g>
+      <g stroke="#ff9cbc" stroke-width="3" stroke-linecap="round"><path d="M50 52l-6 2M56 62l-6 1M40 76l-5-3M46 82l-3 5M40 100l-4 4M50 102l-2 5M150 52l6 2M144 62l6 1M160 76l5-3M154 82l3 5M160 100l4 4M150 102l2 5"/></g>
+      <ellipse cx="100" cy="88" rx="38" ry="30" fill="url(#ax)"/>
+      <circle cx="84" cy="82" r="6" fill="#1b1b2f"/><circle cx="116" cy="82" r="6" fill="#1b1b2f"/><circle cx="86" cy="80" r="2" fill="#fff"/><circle cx="118" cy="80" r="2" fill="#fff"/>
+      <path d="M88 98c8 6 16 6 24 0" stroke="#b83b65" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="76" cy="94" r="5" fill="#ff7aa5" opacity=".5"/><circle cx="124" cy="94" r="5" fill="#ff7aa5" opacity=".5"/>
+    </svg></span>
+    <span class="txt"><b>Моята амбистома</b><span>Грижи се за любимеца си в 3D</span></span></a></li>
+
+  <li><a href="pop-zvezda/" style="--c1:#4c1d95;--c2:#c026d3"><span class="tag">🎵 Ритъм</span>
+    <span class="pic"><svg viewBox="0 0 200 160" aria-hidden="true">
+      <path d="M40 0l-30 160h80z" fill="#fff" opacity=".1"/><path d="M160 0l-50 160h80z" fill="#fde68a" opacity=".14"/>
+      <rect y="132" width="200" height="28" fill="#1e0b3d"/><g fill="#f0abfc" opacity=".8"><rect x="10" y="138" width="22" height="5" rx="2"/><rect x="50" y="138" width="22" height="5" rx="2"/><rect x="90" y="138" width="22" height="5" rx="2"/><rect x="130" y="138" width="22" height="5" rx="2"/><rect x="170" y="138" width="22" height="5" rx="2"/></g>
+      <g transform="rotate(-18 100 80)"><rect x="94" y="64" width="12" height="70" rx="6" fill="#d4d4d8"/><rect x="94" y="64" width="12" height="16" fill="#71717a"/><circle cx="100" cy="46" r="24" fill="#3f3f46"/><circle cx="100" cy="46" r="24" fill="none" stroke="#a1a1aa" stroke-width="3"/>
+        <g stroke="#71717a" stroke-width="2"><path d="M80 40h40M78 48h44M82 56h36M86 32h28"/></g><rect x="84" y="68" width="32" height="6" rx="3" fill="#ffd23f"/></g>
+      <g fill="#ffd23f"><path d="M36 40l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/><path d="M166 70l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></g>
+      <g fill="#f9a8d4"><path d="M150 22v24a6 6 0 1 1-4-5.6V28l18-4v18a6 6 0 1 1-4-5.6V22z"/><path d="M30 92v18a5 5 0 1 1-3.5-4.7V92z"/></g>
+    </svg></span>
+    <span class="txt"><b>Поп звезда</b><span>Танцувай в ритъм + фен викторина</span></span></a></li>
+
+  <li><a href="futbol/" style="--c1:#166534;--c2:#4ade80"><span class="tag">⚽ Спорт</span>
+    <span class="pic"><svg viewBox="0 0 200 160" aria-hidden="true">
+      <rect width="200" height="96" fill="#7dd3fc" opacity=".35"/>
+      <path d="M0 96h200v64H0z" fill="#15803d"/><g fill="#16a34a"><path d="M0 96h40v64H0zM80 96h40v64H80zM160 96h40v64h-40z"/></g>
+      <path d="M30 128h140" stroke="#fff" stroke-width="2" opacity=".6"/>
+      <g stroke="#fff" stroke-width="1.2" opacity=".55"><path d="M40 34v62M52 34v62M64 34v62M76 34v62M88 34v62M100 34v62M112 34v62M124 34v62M136 34v62M148 34v62M160 34v62M34 44h132M34 56h132M34 68h132M34 80h132"/></g>
+      <path d="M32 98V30h136v68" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+      <g transform="translate(112 118)"><circle r="20" fill="#fff"/><path d="M0-8l7.6 5.5-2.9 9h-9.4l-2.9-9z" fill="#111"/><g stroke="#111" stroke-width="2" fill="none"><path d="M0-8V-19M7.6-2.5l10-4M4.7 6.5l6 9M-4.7 6.5l-6 9M-7.6-2.5l-10-4"/></g><circle r="20" fill="none" stroke="#0002" stroke-width="2"/></g>
+      <g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M78 132l-14 6M82 144l-16 2M86 122l-12-2"/></g>
+      <g transform="translate(150 60)"><circle r="9" fill="#fcd34d"/><rect x="-10" y="9" width="20" height="24" rx="6" fill="#facc15"/><path d="M-10 14l-12-10M10 14l12-10" stroke="#facc15" stroke-width="6" stroke-linecap="round"/><circle cx="-23" cy="3" r="4.5" fill="#f97316"/><circle cx="23" cy="3" r="4.5" fill="#f97316"/></g>
+    </svg></span>
+    <span class="txt"><b>Дузпи</b><span>Бий дузпи и спасявай</span></span></a></li>
+
+  <li><a href="angliyski/" style="--c1:#1e40af;--c2:#38bdf8"><span class="tag">📚 9–13 г.</span>
+    <span class="pic"><svg viewBox="0 0 200 160" aria-hidden="true">
+      <circle cx="170" cy="130" r="40" fill="#fff" opacity=".1"/>
+      <g transform="translate(96 20)"><path d="M0 0h86a12 12 0 0 1 12 12v34a12 12 0 0 1-12 12H30l-16 14V58H12A12 12 0 0 1 0 46V12A12 12 0 0 1 12 0z" fill="#fffdf7" transform="translate(-6 0)"/><text x="43" y="38" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="22" fill="#1e40af">Hello!</text></g>
+      <g font-family="Rubik,sans-serif" font-weight="800" font-size="26" text-anchor="middle">
+        <g transform="rotate(-8 42 116)"><rect x="18" y="92" width="48" height="48" rx="8" fill="#ef4444"/><rect x="18" y="92" width="48" height="10" rx="5" fill="#fff" opacity=".25"/><text x="42" y="126" fill="#fff">A</text></g>
+        <g transform="rotate(5 96 120)"><rect x="72" y="96" width="48" height="48" rx="8" fill="#facc15"/><rect x="72" y="96" width="48" height="10" rx="5" fill="#fff" opacity=".3"/><text x="96" y="130" fill="#1e3a8a">B</text></g>
+        <g transform="rotate(-4 46 64)"><rect x="24" y="42" width="46" height="46" rx="8" fill="#22c55e"/><rect x="24" y="42" width="46" height="10" rx="5" fill="#fff" opacity=".3"/><text x="47" y="75" fill="#fff">C</text></g>
+      </g>
+      <g transform="translate(134 96)"><path d="M0 8c14-6 26-6 30 0v40c-4-6-16-6-30 0z" fill="#fff"/><path d="M60 8c-14-6-26-6-30 0v40c4-6 16-6 30 0z" fill="#e0e7ff"/><path d="M30 8v40" stroke="#94a3b8" stroke-width="2"/><g stroke="#94a3b8" stroke-width="2"><path d="M6 18h18M6 26h18M36 18h18M36 26h18M36 34h14"/></g></g>
+    </svg></span>
+    <span class="txt"><b>Английски думи</b><span>Думи, изречения и дуел за двама</span></span></a></li>
+
+  <li class="wide"><a href="nameri-dvoikite/" style="--c1:#9d174d;--c2:#f472b6"><span class="tag">🧠 Памет</span>
+    <span class="pic"><svg viewBox="0 0 200 160" aria-hidden="true">
+      <defs><pattern id="pt" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#6d28d9"/><rect width="5" height="10" fill="#7c3aed"/></pattern></defs>
+      <g transform="translate(22 16)">
+        <rect x="0" y="0" width="44" height="58" rx="8" fill="url(#pt)" stroke="#fff" stroke-width="3"/>
+        <g transform="rotate(-6 80 29)"><rect x="58" y="0" width="44" height="58" rx="8" fill="#fffdf7"/><path d="M80 44c-12-8-16-14-16-20a8 8 0 0 1 16-3 8 8 0 0 1 16 3c0 6-4 12-16 20z" fill="#ef4444"/></g>
+        <rect x="116" y="0" width="44" height="58" rx="8" fill="url(#pt)" stroke="#fff" stroke-width="3"/>
+        <rect x="0" y="70" width="44" height="58" rx="8" fill="url(#pt)" stroke="#fff" stroke-width="3"/>
+        <rect x="58" y="70" width="44" height="58" rx="8" fill="url(#pt)" stroke="#fff" stroke-width="3"/>
+        <g transform="rotate(7 138 99)"><rect x="116" y="70" width="44" height="58" rx="8" fill="#fffdf7"/><path d="M138 114c-12-8-16-14-16-20a8 8 0 0 1 16-3 8 8 0 0 1 16 3c0 6-4 12-16 20z" fill="#ef4444"/></g>
+      </g>
+      <g fill="#fde047"><path d="M168 10l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path d="M14 132l2 5 5 1-4 3 1 5-4-2-4 2 1-5-4-3 5-1z"/></g>
+    </svg></span>
+    <span class="txt"><b>Намери двойките</b><span>Открий еднаквите карти</span></span></a></li>
+</ul>
+
 <div class="install" id="install" hidden>
   <p>Сложи игрите като иконка на телефона</p>
   <button id="ib">Инсталирай 📲</button>
@@ -42,6 +164,8 @@ a{display:block;padding:16px 24px;border-radius:20px;background:#ffb627;color:#1
 </main>
 <script>
 {
+  const h = new Date().getHours();
+  document.getElementById("hi").textContent = (h < 11 ? "Добро утро! ☀️" : h < 18 ? "Добър ден! 👋" : "Добър вечер! 🌙") + " Избери игра";
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   let ev = null;
