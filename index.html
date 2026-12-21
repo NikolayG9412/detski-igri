@@ -166,7 +166,12 @@ h2::after{content:"";flex:1;height:1px;background:#ffffff1f}
 {
   const h = new Date().getHours();
   document.getElementById("hi").textContent = (h < 11 ? "Добро утро! ☀️" : h < 18 ? "Добър ден! 👋" : "Добър вечер! 🌙") + " Избери игра";
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator) {
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
+    // Когато пристигне нова версия, презареждаме веднъж, за да се види веднага.
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !sessionStorage.getItem("sw-reloaded")) { sessionStorage.setItem("sw-reloaded", "1"); location.reload(); } });
+  }
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   let ev = null;
   addEventListener("beforeinstallprompt", e => {
